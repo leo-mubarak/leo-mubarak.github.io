@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Blade Studio — Barber Management</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root{--gold:#C9A84C;--gold-light:#E8C97A;--gold-dim:#8B6D2E;--ink:#0F0E0C;--ink2:#1C1A16;--ink3:#2B2820;--charcoal:#3D3A34;--mist:#F5F3EE;--mist2:#EDE9E0;--mist3:#E0DBD0;--text:#2B2820;--text2:#6B6557;--text3:#9B9385;--red:#C0392B;--green:#2E7D52;--blue:#2563A8;--radius:12px;--rsm:8px;--shadow:0 2px 12px rgba(0,0,0,.06);--shadowmd:0 4px 24px rgba(0,0,0,.1)}
+[data-theme=dark]{--mist:#0F0E0C;--mist2:#1C1A16;--mist3:#2B2820;--text:#EDE9E0;--text2:#A09585;--text3:#6B6557;--shadow:0 2px 12px rgba(0,0,0,.3);--shadowmd:0 4px 24px rgba(0,0,0,.4)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--mist);color:var(--text);min-height:100vh;display:flex;flex-direction:column;transition:background .3s,color .3s}
+#login-screen{position:fixed;inset:0;background:var(--ink);display:flex;align-items:center;justify-content:center;z-index:999}
+.login-card{background:var(--ink2);border:1px solid var(--charcoal);border-radius:20px;padding:48px 40px;width:360px;text-align:center}
+.login-logo{font-family:'Playfair Display',serif;font-size:32px;color:var(--gold);margin-bottom:4px}
+.login-sub{font-size:12px;letter-spacing:3px;text-transform:uppercase;margin-bottom:36px;color:#6B6557}
+.login-card input{width:100%;background:var(--ink3);border:1px solid var(--charcoal);border-radius:var(--rsm);color:#EDE9E0;padding:12px 16px;font-size:14px;font-family:'DM Sans',sans-serif;margin-bottom:12px;outline:none;transition:border-color .2s}
+.login-card input:focus{border-color:var(--gold)}
+.login-card input::placeholder{color:#6B6557}
+.role-tabs{display:flex;gap:8px;margin-bottom:20px}
+.role-tab{flex:1;padding:8px;border-radius:var(--rsm);border:1px solid var(--charcoal);background:transparent;color:#9B9385;font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .2s}
+.role-tab.active{background:var(--gold);border-color:var(--gold);color:var(--ink);font-weight:600}
+.btn-login{width:100%;background:var(--gold);color:var(--ink);font-weight:600;font-size:14px;padding:13px;border:none;border-radius:var(--rsm);cursor:pointer;font-family:'DM Sans',sans-serif;transition:background .2s;margin-top:4px}
+.btn-login:hover{background:var(--gold-light)}
+.login-err{color:#E87070;font-size:12px;margin-top:8px;display:none}
+#app{display:none;flex-direction:row;min-height:100vh}
+#app.visible{display:flex}
+.sidebar{width:240px;min-width:240px;background:var(--ink2);display:flex;flex-direction:column;border-right:1px solid rgba(201,168,76,.15);padding:24px 0;position:sticky;top:0;height:100vh;overflow-y:auto}
+[data-theme=dark] .sidebar{background:#141210}
+.sidebar-logo{font-family:'Playfair Display',serif;font-size:22px;color:var(--gold);padding:0 24px 28px;border-bottom:1px solid rgba(255,255,255,.06)}
+.sidebar-logo span{display:block;font-size:10px;font-family:'DM Sans',sans-serif;color:#6B6557;letter-spacing:2px;text-transform:uppercase;margin-top:2px}
+nav{flex:1;padding:16px 12px}
+.nav-sec{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#6B6557;padding:16px 12px 6px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:var(--rsm);color:#9B9385;font-size:14px;cursor:pointer;transition:all .15s;margin-bottom:2px}
+.nav-item i{width:18px;font-size:14px;text-align:center}
+.nav-item:hover{background:rgba(201,168,76,.08);color:var(--gold-light)}
+.nav-item.active{background:rgba(201,168,76,.12);color:var(--gold)}
+.sidebar-bottom{padding:16px 12px;border-top:1px solid rgba(255,255,255,.06)}
+.user-chip{display:flex;align-items:center;gap:10px;padding:8px 12px}
+.user-avatar{width:32px;height:32px;border-radius:50%;background:var(--gold);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:12px;color:var(--ink);flex-shrink:0}
+.user-info{flex:1}.user-name{font-size:13px;font-weight:500;color:#C2BDAF}.user-role{font-size:11px;color:#6B6557}
+.btn-logout{padding:8px 10px;border-radius:6px;border:none;background:rgba(255,255,255,.05);color:#9B9385;cursor:pointer;font-size:12px;transition:background .15s;width:100%;margin-top:8px;font-family:'DM Sans',sans-serif}
+.btn-logout:hover{background:rgba(255,0,0,.1);color:#E87070}
+.main{flex:1;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:16px 32px;border-bottom:1px solid var(--mist3);background:var(--mist);gap:16px;flex-wrap:wrap}
+.page-title{font-family:'Playfair Display',serif;font-size:22px;font-weight:500}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.btn-theme{background:none;border:1px solid var(--mist3);border-radius:8px;padding:8px 12px;cursor:pointer;color:var(--text2);font-size:14px;transition:all .2s}
+.btn-theme:hover{border-color:var(--gold);color:var(--gold)}
+.content{flex:1;overflow-y:auto;padding:32px}
+.card{background:#fff;border-radius:var(--radius);border:1px solid var(--mist3);box-shadow:var(--shadow);padding:24px}
+[data-theme=dark] .card{background:var(--ink2);border-color:rgba(255,255,255,.08)}
+.card-title{font-size:13px;font-weight:500;color:var(--text2);margin-bottom:4px;text-transform:uppercase;letter-spacing:.5px}
+.card-value{font-family:'Playfair Display',serif;font-size:32px;font-weight:700;color:var(--text)}
+.card-note{font-size:12px;color:var(--green);margin-top:4px}
+.card-note.down{color:var(--red)}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.two-col{display:grid;grid-template-columns:2fr 1fr;gap:20px}
+.sec-title{font-family:'Playfair Display',serif;font-size:18px;margin-bottom:16px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;padding:10px 14px;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:var(--text3);border-bottom:1px solid var(--mist3);font-weight:500}
+td{padding:11px 14px;border-bottom:1px solid var(--mist3);color:var(--text);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--mist2)}
+[data-theme=dark] tr:hover td{background:rgba(255,255,255,.03)}
+.pill{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:500}
+.p-confirmed{background:rgba(46,125,82,.12);color:var(--green)}
+.p-pending{background:rgba(201,168,76,.12);color:var(--gold-dim)}
+.p-cancelled{background:rgba(192,57,43,.12);color:var(--red)}
+.p-completed{background:rgba(37,99,168,.12);color:var(--blue)}
+.p-paid{background:rgba(46,125,82,.12);color:var(--green)}
+.p-in-progress{background:rgba(201,168,76,.18);color:#8B6D2E}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 18px;border-radius:var(--rsm);font-size:13px;font-weight:500;cursor:pointer;border:none;font-family:'DM Sans',sans-serif;transition:all .15s}
+.btn-primary{background:var(--gold);color:var(--ink)}.btn-primary:hover{background:var(--gold-light)}
+.btn-ghost{background:none;border:1px solid var(--mist3);color:var(--text2)}.btn-ghost:hover{border-color:var(--gold);color:var(--gold)}
+.btn-danger{background:rgba(192,57,43,.1);color:var(--red);border:1px solid rgba(192,57,43,.2)}.btn-danger:hover{background:rgba(192,57,43,.2)}
+.btn-sm{padding:6px 13px;font-size:12px}.btn-xs{padding:3px 9px;font-size:11px}
+.fg{margin-bottom:16px}
+.fl{display:block;font-size:11px;font-weight:500;color:var(--text2);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px}
+.fc{width:100%;padding:10px 14px;border-radius:var(--rsm);border:1px solid var(--mist3);font-size:14px;font-family:'DM Sans',sans-serif;color:var(--text);background:var(--mist);outline:none;transition:border-color .2s}
+.fc:focus{border-color:var(--gold)}
+[data-theme=dark] .fc{background:var(--ink3);border-color:rgba(255,255,255,.1);color:var(--text)}
+textarea.fc{resize:vertical;min-height:68px}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.svc-card{border:1px solid var(--mist3);border-radius:var(--radius);padding:18px;display:flex;align-items:center;gap:14px;margin-bottom:10px;background:var(--mist2);transition:border-color .15s}
+[data-theme=dark] .svc-card{background:var(--ink3);border-color:rgba(255,255,255,.08)}
+.svc-card:hover{border-color:var(--gold)}
+.svc-icon{width:44px;height:44px;border-radius:10px;background:rgba(201,168,76,.12);display:flex;align-items:center;justify-content:center;color:var(--gold);font-size:19px;flex-shrink:0}
+.svc-info{flex:1;min-width:0}.svc-name{font-weight:500;font-size:14px}.svc-desc{font-size:12px;color:var(--text3);margin-top:2px}
+.svc-price{font-family:'Playfair Display',serif;font-size:18px;color:var(--gold);font-weight:700;white-space:nowrap}
+.staff-card{border:1px solid var(--mist3);border-radius:var(--radius);padding:20px;text-align:center;background:var(--mist2)}
+[data-theme=dark] .staff-card{background:var(--ink3);border-color:rgba(255,255,255,.08)}
+.staff-av{width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:600;margin:0 auto 12px}
+.staff-nm{font-weight:600;font-size:15px;margin-bottom:2px}.staff-rl{font-size:12px;color:var(--text3);margin-bottom:10px}
+.staff-stats{display:flex;gap:10px;justify-content:center;font-size:12px;margin-bottom:12px}
+.sst{text-align:center}.sstv{font-weight:600;font-size:16px;color:var(--gold)}
+.staff-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.adot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:4px}
+.adot.on{background:var(--green)}.adot.off{background:var(--red)}
+.inv-bar{background:var(--mist3);border-radius:4px;height:6px;overflow:hidden;min-width:80px}
+.inv-fill{height:100%;border-radius:4px;transition:width .4s}
+.inv-fill.ok{background:var(--green)}.inv-fill.low{background:var(--gold)}.inv-fill.critical{background:var(--red)}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-hd{font-size:11px;font-weight:500;color:var(--text3);text-align:center;padding:4px}
+.cal-day{aspect-ratio:1;border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:12px;cursor:pointer;transition:all .15s;position:relative}
+.cal-day:hover{background:rgba(201,168,76,.12)}
+.cal-day.today{background:var(--gold);color:var(--ink);font-weight:600}
+.cal-day.has-appt::after{content:'';position:absolute;bottom:2px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:var(--gold)}
+.cal-day.today::after{background:var(--ink)}
+.cal-day.dim{color:var(--text3)}
+.cal-day.sel:not(.today){outline:2px solid var(--gold);outline-offset:1px}
+.chart-area{height:150px;display:flex;align-items:flex-end;gap:6px;padding-top:16px}
+.chart-bar{flex:1;border-radius:6px 6px 0 0;cursor:pointer;background:rgba(201,168,76,.25);transition:background .2s,height .5s cubic-bezier(.34,1.56,.64,1)}
+.chart-bar:hover,.chart-bar.hi{background:var(--gold)}
+.chart-labels{display:flex;gap:6px;margin-top:6px}
+.chart-lbl{flex:1;text-align:center;font-size:10px;color:var(--text3)}
+.modal-bd{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:500;display:none;align-items:center;justify-content:center;padding:20px}
+.modal-bd.open{display:flex}
+.modal{background:var(--mist);border-radius:16px;padding:32px;width:100%;max-width:500px;max-height:90vh;overflow-y:auto;border:1px solid var(--mist3);box-shadow:var(--shadowmd)}
+[data-theme=dark] .modal{background:var(--ink2);border-color:rgba(255,255,255,.1)}
+.modal-title{font-family:'Playfair Display',serif;font-size:20px;margin-bottom:24px;display:flex;align-items:center;justify-content:space-between}
+.modal-footer{display:flex;gap:10px;justify-content:flex-end;margin-top:22px;border-top:1px solid var(--mist3);padding-top:18px}
+.toast-wrap{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{background:var(--ink2);color:#EDE9E0;padding:11px 18px;border-radius:10px;font-size:13px;font-weight:500;border-left:3px solid var(--gold);animation:slideIn .3s ease;box-shadow:var(--shadowmd);pointer-events:auto}
+.toast.err{border-left-color:var(--red)}.toast.ok{border-left-color:var(--green)}
+@keyframes slideIn{from{transform:translateX(110%);opacity:0}to{transform:translateX(0);opacity:1}}
+.srch{display:flex;align-items:center;gap:8px;background:var(--mist2);border:1px solid var(--mist3);border-radius:var(--rsm);padding:8px 14px}
+[data-theme=dark] .srch{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.1)}
+.srch input{border:none;background:none;outline:none;font-size:14px;color:var(--text);font-family:'DM Sans',sans-serif;width:170px}
+.ni{display:flex;gap:12px;align-items:flex-start;padding:13px 0;border-bottom:1px solid var(--mist3)}
+.ni:last-child{border-bottom:none}
+.ni-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:15px}
+.ni-appt{background:rgba(201,168,76,.12);color:var(--gold)}
+.ni-pay{background:rgba(46,125,82,.12);color:var(--green)}
+.ni-stock{background:rgba(192,57,43,.12);color:var(--red)}
+.ni-info{background:rgba(37,99,168,.12);color:var(--blue)}
+.ni-text{flex:1;font-size:13px;line-height:1.5}
+.ni-time{font-size:11px;color:var(--text3);margin-top:2px}
+.nbadge{display:inline-flex;background:var(--red);color:#fff;font-size:9px;font-weight:700;border-radius:50%;width:16px;height:16px;align-items:center;justify-content:center;position:absolute;top:-5px;right:-5px}
+.ai-card{background:linear-gradient(135deg,rgba(201,168,76,.08),rgba(201,168,76,.02));border:1px solid rgba(201,168,76,.2);border-radius:var(--radius);padding:20px}
+.ai-resp{background:var(--mist2);border-radius:var(--rsm);padding:14px;margin-top:12px;font-size:14px;line-height:1.6;display:none}
+[data-theme=dark] .ai-resp{background:rgba(255,255,255,.05)}
+.ai-dot{width:6px;height:6px;border-radius:50%;background:var(--gold);display:inline-block;animation:pulse 1.2s ease-in-out infinite}
+.ai-dot:nth-child(2){animation-delay:.2s}.ai-dot:nth-child(3){animation-delay:.4s}
+@keyframes pulse{0%,100%{opacity:.3;transform:scale(.8)}50%{opacity:1;transform:scale(1.1)}}
+.cfm-bd{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:600;display:none;align-items:center;justify-content:center}
+.cfm-bd.open{display:flex}
+.cfm-box{background:var(--mist);border-radius:16px;padding:28px;width:320px;text-align:center;border:1px solid var(--mist3)}
+[data-theme=dark] .cfm-box{background:var(--ink2);border-color:rgba(255,255,255,.1)}
+.page{display:none}.page.active{display:block}
+@media print{body *{visibility:hidden}#parea,#parea *{visibility:visible}#parea{position:fixed;left:0;top:0;width:100%}}
+@media(max-width:1100px){.stats-grid{grid-template-columns:1fr 1fr}.two-col{grid-template-columns:1fr}.staff-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:700px){.content{padding:16px}.topbar{padding:12px 16px}.sidebar{width:54px;min-width:54px}.sbl,.nav-sec,.nav-item span,.user-info,.sidebar-logo span{display:none}.nav-item{justify-content:center}.stats-grid{grid-template-columns:1fr 1fr}.frow{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="toast-wrap" id="toast-wrap"></div>
+<div id="parea" style="display:none"></div>
+
+<!-- CONFIRM -->
+<div class="cfm-bd" id="cfm">
+  <div class="cfm-box">
+    <div style="font-size:18px;font-weight:600;margin-bottom:10px" id="cfm-title">Confirm</div>
+    <div style="font-size:14px;color:var(--text2);margin-bottom:22px;line-height:1.5" id="cfm-msg">Are you sure?</div>
+    <div style="display:flex;gap:10px;justify-content:center">
+      <button class="btn btn-ghost" onclick="resolveConfirm(false)">Cancel</button>
+      <button class="btn btn-danger" id="cfm-ok" onclick="resolveConfirm(true)">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- LOGIN -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">✂ The Blade Studio</div>
+    <div class="login-sub">Shop Management System</div>
+
+    <input type="text" id="lu" placeholder="Username">
+    <input type="password" id="lp" placeholder="Password" onkeydown="if(event.key==='Enter')doLogin()">
+    <div class="login-err" id="lerr">Invalid username or password</div>
+    <button class="btn-login" onclick="doLogin()">Sign In</button>
+
+  </div>
+</div>
+
+<!-- APP -->
+<div id="app">
+  <aside class="sidebar">
+    <div class="sidebar-logo">✂ <span class="sbl">The Blade Studio</span><span>Unisex Barber Shop</span></div>
+    <nav>
+      <div class="nav-sec">Main</div>
+      <div class="nav-item active" onclick="go('dashboard',this)"><i class="fas fa-chart-pie"></i><span>Dashboard</span></div>
+      <div class="nav-item" onclick="go('appointments',this)"><i class="fas fa-calendar-check"></i><span>Appointments</span></div>
+      <div class="nav-item" onclick="go('customers',this)"><i class="fas fa-users"></i><span>Customers</span></div>
+      <div class="nav-sec">Manage</div>
+      <div class="nav-item" onclick="go('services',this)"><i class="fas fa-cut"></i><span>Services</span></div>
+      <div class="nav-item" onclick="go('staff',this)"><i class="fas fa-user-tie"></i><span>Staff</span></div>
+      <div class="nav-item" onclick="go('inventory',this)"><i class="fas fa-boxes"></i><span>Inventory</span></div>
+      <div class="nav-sec">Finance</div>
+      <div class="nav-item" onclick="go('billing',this)"><i class="fas fa-receipt"></i><span>Billing</span></div>
+      <div class="nav-item" onclick="go('reports',this)"><i class="fas fa-chart-line"></i><span>Reports</span></div>
+      <div class="nav-item" onclick="go('ai',this)"><i class="fas fa-wand-magic-sparkles"></i><span>AI Stylist</span></div>
+      <div class="nav-item" id="nav-notif" onclick="go('notifications',this)"><i class="fas fa-bell"></i><span>Notifications</span></div>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="user-chip">
+        <div class="user-avatar" id="uavatar">A</div>
+        <div class="user-info"><div class="user-name" id="uname">Admin</div><div class="user-role" id="urole">Administrator</div></div>
+      </div>
+      <button class="btn-logout" onclick="doLogout()"><i class="fas fa-sign-out-alt"></i> <span>Logout</span></button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div class="page-title" id="ptitle">Dashboard</div>
+      <div class="topbar-right">
+        <div class="srch"><i class="fas fa-search" style="color:var(--text3);font-size:12px"></i><input type="text" id="gsearch" placeholder="Search..." oninput="globalSearch(this.value)"></div>
+        <button class="btn btn-ghost btn-sm" style="position:relative" onclick="go('notifications',document.getElementById('nav-notif'))">
+          <i class="fas fa-bell"></i><span class="nbadge" id="nbadge" style="display:none">0</span>
+        </button>
+        <button class="btn-theme" onclick="toggleTheme()"><i id="ticon" class="fas fa-moon"></i></button>
+      </div>
+    </div>
+    <div class="content">
+
+<!-- DASHBOARD -->
+<div class="page active" id="page-dashboard">
+  <div class="stats-grid">
+    <div class="card"><div class="card-title">Today's Revenue</div><div class="card-value" id="s-rev">GH₵ 0</div><div class="card-note" id="s-rev-n"></div></div>
+    <div class="card"><div class="card-title">Appointments Today</div><div class="card-value" id="s-appt">0</div><div class="card-note" id="s-appt-n"></div></div>
+    <div class="card"><div class="card-title">Customers Served</div><div class="card-value" id="s-served">0</div><div class="card-note" id="s-served-n"></div></div>
+    <div class="card"><div class="card-title">Staff On Duty</div><div class="card-value" id="s-staff">0/0</div><div class="card-note" id="s-staff-n"></div></div>
+  </div>
+  <div class="two-col">
+    <div>
+      <div class="card" style="margin-bottom:20px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+          <div class="sec-title" style="margin:0">Weekly Revenue</div>
+          <select class="fc" style="width:auto;padding:6px 10px;font-size:12px" onchange="renderWeekChart(this.value)"><option value="week">This Week</option><option value="month">Monthly</option></select>
+        </div>
+        <div class="chart-area" id="wchart"></div>
+        <div class="chart-labels" id="wlabels"></div>
+      </div>
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px">
+          <div class="sec-title" style="margin:0">Today's Appointments</div>
+          <button class="btn btn-primary btn-sm" onclick="openApptModal()"><i class="fas fa-plus"></i> New</button>
+        </div>
+        <table><thead><tr><th>Time</th><th>Customer</th><th>Service</th><th>Barber</th><th>Status</th><th></th></tr></thead>
+        <tbody id="d-appt-tbody"></tbody></table>
+      </div>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:20px">
+        <div class="sec-title">Services Breakdown</div>
+        <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap">
+          <svg width="130" height="130" viewBox="0 0 130 130" id="donut" style="flex-shrink:0"></svg>
+          <div id="donut-legend" style="font-size:12px;flex:1;min-width:90px"></div>
+        </div>
+      </div>
+      <div class="card"><div class="sec-title">Upcoming</div><div id="upcoming"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- APPOINTMENTS -->
+<div class="page" id="page-appointments">
+  <div style="display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap">
+    <div style="flex:1;min-width:0">
+      <div style="display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap;align-items:center">
+        <button class="btn btn-primary" onclick="openApptModal()"><i class="fas fa-plus"></i> Book</button>
+        <select class="fc" id="af-st" style="width:auto;padding:8px 10px;font-size:13px" onchange="renderAppts()"><option value="">All Status</option><option>pending</option><option>confirmed</option><option>in-progress</option><option>completed</option><option>cancelled</option></select>
+        <select class="fc" id="af-br" style="width:auto;padding:8px 10px;font-size:13px" onchange="renderAppts()"><option value="">All Staff</option></select>
+        <input type="date" class="fc" id="af-dt" style="width:auto" onchange="renderAppts()">
+        <button class="btn btn-ghost btn-sm" onclick="clrApptF()">Clear</button>
+      </div>
+      <div class="card"><table><thead><tr><th>#</th><th>Customer</th><th>Date·Time</th><th>Service</th><th>Barber</th><th>Amount</th><th>Status</th><th>Actions</th></tr></thead><tbody id="appt-tbody"></tbody></table></div>
+    </div>
+    <div style="width:250px;flex-shrink:0">
+      <div class="card" style="margin-bottom:16px">
+        <div class="sec-title" style="margin-bottom:12px">May 2026</div>
+        <div class="cal-grid" id="calgrid"></div>
+      </div>
+      <div class="card">
+        <div class="sec-title">Quick Book</div>
+        <div style="font-size:12px;color:var(--text2);margin-bottom:10px">Slots: <strong id="cal-sel-lbl">today</strong></div>
+        <div id="timeslots"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CUSTOMERS -->
+<div class="page" id="page-customers">
+  <div style="display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap;align-items:center">
+    <button class="btn btn-primary" onclick="openCustModal()"><i class="fas fa-user-plus"></i> Add Customer</button>
+    <div class="srch"><i class="fas fa-search" style="color:var(--text3);font-size:12px"></i><input type="text" id="cust-q" placeholder="Search..." oninput="renderCusts()"></div>
+    <select class="fc" id="cust-gf" style="width:auto;padding:8px 10px;font-size:13px" onchange="renderCusts()"><option value="">All Genders</option><option>Male</option><option>Female</option><option>Other</option></select>
+  </div>
+  <div class="card"><table><thead><tr><th>Name</th><th>Gender</th><th>Phone</th><th>Visits</th><th>Points</th><th>Last Visit</th><th>Actions</th></tr></thead><tbody id="cust-tbody"></tbody></table></div>
+</div>
+
+<!-- SERVICES -->
+<div class="page" id="page-services">
+  <div style="margin-bottom:18px"><button class="btn btn-primary" onclick="openSvcModal()"><i class="fas fa-plus"></i> Add Service</button></div>
+  <div id="svc-list"></div>
+</div>
+
+<!-- STAFF -->
+<div class="page" id="page-staff">
+  <div style="margin-bottom:18px"><button class="btn btn-primary" onclick="openStaffModal()"><i class="fas fa-user-plus"></i> Add Staff</button></div>
+  <div class="staff-grid" id="staff-grid"></div>
+</div>
+
+<!-- INVENTORY -->
+<div class="page" id="page-inventory">
+  <div style="display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap;align-items:center">
+    <button class="btn btn-primary" onclick="openInvModal()"><i class="fas fa-plus"></i> Add Item</button>
+    <div class="srch"><i class="fas fa-search" style="color:var(--text3);font-size:12px"></i><input type="text" id="inv-q" placeholder="Search..." oninput="renderInv()"></div>
+    <select class="fc" id="inv-cf" style="width:auto;padding:8px 10px;font-size:13px" onchange="renderInv()"><option value="">All Categories</option></select>
+  </div>
+  <div class="card"><table><thead><tr><th>Product</th><th>Category</th><th>Qty</th><th>Unit</th><th>Min</th><th>Level</th><th>Price</th><th>Actions</th></tr></thead><tbody id="inv-tbody"></tbody></table></div>
+</div>
+
+<!-- BILLING -->
+<div class="page" id="page-billing">
+  <div style="display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap;align-items:center">
+    <button class="btn btn-primary" onclick="openBillModal()"><i class="fas fa-file-invoice"></i> New Invoice</button>
+    <select class="fc" id="bill-f" style="width:auto;padding:8px 10px;font-size:13px" onchange="renderBilling()"><option value="">All</option><option>paid</option><option>pending</option></select>
+  </div>
+  <div class="card"><table><thead><tr><th>Invoice</th><th>Customer</th><th>Date</th><th>Services</th><th>Total</th><th>Payment</th><th>Status</th><th>Actions</th></tr></thead><tbody id="bill-tbody"></tbody></table></div>
+</div>
+
+<!-- REPORTS -->
+<div class="page" id="page-reports">
+  <div class="stats-grid" style="margin-bottom:24px">
+    <div class="card"><div class="card-title">Total Revenue</div><div class="card-value" id="r-rev">GH₵ 0</div></div>
+    <div class="card"><div class="card-title">Total Customers</div><div class="card-value" id="r-custs">0</div></div>
+    <div class="card"><div class="card-title">Completed Jobs</div><div class="card-value" id="r-jobs">0</div></div>
+    <div class="card"><div class="card-title">Avg. Ticket</div><div class="card-value" id="r-avg">GH₵ 0</div></div>
+  </div>
+  <div class="two-col">
+    <div class="card"><div class="sec-title">Monthly Revenue Trend</div><div class="chart-area" id="mchart"></div><div class="chart-labels" id="mlabels"></div></div>
+    <div class="card"><div class="sec-title">Top Services</div><table><thead><tr><th>Service</th><th>Count</th><th>Revenue</th></tr></thead><tbody id="top-tbody"></tbody></table></div>
+  </div>
+  <div class="card" style="margin-top:20px"><div class="sec-title">Staff Performance</div><table><thead><tr><th>Name</th><th>Role</th><th>Clients</th><th>Revenue</th><th>Commission</th><th>Rating</th></tr></thead><tbody id="perf-tbody"></tbody></table></div>
+</div>
+
+<!-- AI -->
+<div class="page" id="page-ai">
+  <div style="max-width:680px">
+    <div class="ai-card">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+        <div style="width:36px;height:36px;border-radius:10px;background:rgba(201,168,76,.15);display:flex;align-items:center;justify-content:center;color:var(--gold);font-size:18px">✨</div>
+        <div><div style="font-weight:600;font-size:15px">AI Hairstyle Advisor</div><div style="font-size:12px;color:var(--text3)">Powered by Claude — Personalised recommendations</div></div>
+      </div>
+      <div class="frow">
+        <div class="fg" style="margin:0"><label class="fl">Face Shape</label><select class="fc" id="ai-face"><option>Oval</option><option>Round</option><option>Square</option><option>Heart</option><option>Diamond</option></select></div>
+        <div class="fg" style="margin:0"><label class="fl">Hair Type</label><select class="fc" id="ai-hair"><option>Straight</option><option>Wavy</option><option>Curly</option><option>Coily</option></select></div>
+      </div>
+      <div class="frow" style="margin-top:12px">
+        <div class="fg" style="margin:0"><label class="fl">Lifestyle</label><select class="fc" id="ai-life"><option>Professional</option><option>Casual</option><option>Student</option><option>Creative</option></select></div>
+        <div class="fg" style="margin:0"><label class="fl">Gender</label><select class="fc" id="ai-gender"><option>Male</option><option>Female</option><option>Non-binary</option></select></div>
+      </div>
+      <div class="fg" style="margin-top:12px;margin-bottom:0"><label class="fl">Notes / Preferences</label><textarea class="fc" id="ai-notes" rows="2" placeholder="e.g. low maintenance, prefer short sides..."></textarea></div>
+      <button class="btn btn-primary" style="margin-top:14px;width:100%" onclick="getAIRec()"><i class="fas fa-wand-magic-sparkles"></i> Get AI Recommendation</button>
+      <div class="ai-resp" id="ai-resp"></div>
+    </div>
+    <div class="card" style="margin-top:20px">
+      <div class="sec-title">Recommendation History</div>
+      <table><thead><tr><th>Face</th><th>Hair</th><th>Gender</th><th>Lifestyle</th><th>Date</th><th></th></tr></thead><tbody id="ai-hist"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- NOTIFICATIONS -->
+<div class="page" id="page-notifications">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px">
+    <div style="font-size:14px;color:var(--text2)">System alerts and reminders</div>
+    <button class="btn btn-ghost btn-sm" onclick="clrNotifs()"><i class="fas fa-check-double"></i> Mark all read</button>
+  </div>
+  <div class="card"><div id="notif-list"></div></div>
+</div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- ═══ MODALS ═══ -->
+<!-- APPOINTMENT MODAL -->
+<div class="modal-bd" id="m-appt">
+  <div class="modal">
+    <div class="modal-title"><span id="appt-m-ttl">Book Appointment</span><button class="btn btn-ghost btn-xs" onclick="closeM('m-appt')"><i class="fas fa-times"></i></button></div>
+    <input type="hidden" id="appt-eid">
+    <div class="frow"><div class="fg"><label class="fl">Customer *</label><select class="fc" id="m-cust"></select></div><div class="fg"><label class="fl">Barber *</label><select class="fc" id="m-barber"></select></div></div>
+    <div class="fg"><label class="fl">Service *</label><select class="fc" id="m-service" onchange="syncAmt()"></select></div>
+    <div class="frow"><div class="fg"><label class="fl">Date *</label><input type="date" class="fc" id="m-date"></div><div class="fg"><label class="fl">Time *</label><input type="time" class="fc" id="m-time"></div></div>
+    <div class="frow"><div class="fg"><label class="fl">Amount (GH₵)</label><input type="number" class="fc" id="m-amt" min="0"></div><div class="fg"><label class="fl">Status</label><select class="fc" id="m-stat"><option>pending</option><option>confirmed</option><option>in-progress</option><option>completed</option><option>cancelled</option></select></div></div>
+    <div class="fg"><label class="fl">Notes</label><textarea class="fc" id="m-notes" rows="2"></textarea></div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeM('m-appt')">Cancel</button><button class="btn btn-primary" onclick="saveAppt()">Save</button></div>
+  </div>
+</div>
+<!-- CUSTOMER MODAL -->
+<div class="modal-bd" id="m-customer">
+  <div class="modal">
+    <div class="modal-title"><span id="cust-m-ttl">Add Customer</span><button class="btn btn-ghost btn-xs" onclick="closeM('m-customer')"><i class="fas fa-times"></i></button></div>
+    <input type="hidden" id="cust-eid">
+    <div class="frow"><div class="fg"><label class="fl">Full Name *</label><input type="text" class="fc" id="c-name"></div><div class="fg"><label class="fl">Gender</label><select class="fc" id="c-gender"><option>Male</option><option>Female</option><option>Other</option></select></div></div>
+    <div class="fg"><label class="fl">Phone *</label><input type="text" class="fc" id="c-phone"></div>
+    <div class="fg"><label class="fl">Notes</label><textarea class="fc" id="c-notes" rows="2"></textarea></div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeM('m-customer')">Cancel</button><button class="btn btn-primary" onclick="saveCust()">Save</button></div>
+  </div>
+</div>
+<!-- SERVICE MODAL -->
+<div class="modal-bd" id="m-svc">
+  <div class="modal">
+    <div class="modal-title"><span id="svc-m-ttl">Add Service</span><button class="btn btn-ghost btn-xs" onclick="closeM('m-svc')"><i class="fas fa-times"></i></button></div>
+    <input type="hidden" id="svc-eid">
+    <div class="fg"><label class="fl">Service Name *</label><input type="text" class="fc" id="s-name"></div>
+    <div class="frow"><div class="fg"><label class="fl">Category</label><select class="fc" id="s-cat"><option>Haircut</option><option>Grooming</option><option>Coloring</option><option>Braiding</option><option>Facial</option><option>Other</option></select></div><div class="fg"><label class="fl">Icon (fa-???)</label><input type="text" class="fc" id="s-icon" placeholder="fa-cut"></div></div>
+    <div class="frow"><div class="fg"><label class="fl">Price (GH₵) *</label><input type="number" class="fc" id="s-price" min="0"></div><div class="fg"><label class="fl">Duration (min)</label><input type="number" class="fc" id="s-dur" min="1"></div></div>
+    <div class="fg"><label class="fl">Description</label><textarea class="fc" id="s-desc" rows="2"></textarea></div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeM('m-svc')">Cancel</button><button class="btn btn-primary" onclick="saveSvc()">Save</button></div>
+  </div>
+</div>
+<!-- STAFF MODAL -->
+<div class="modal-bd" id="m-staff">
+  <div class="modal">
+    <div class="modal-title"><span id="staff-m-ttl">Add Staff</span><button class="btn btn-ghost btn-xs" onclick="closeM('m-staff')"><i class="fas fa-times"></i></button></div>
+    <input type="hidden" id="staff-eid">
+    <div class="frow"><div class="fg"><label class="fl">Full Name *</label><input type="text" class="fc" id="st-name"></div><div class="fg"><label class="fl">Role</label><select class="fc" id="st-role"><option>Barber</option><option>Stylist</option><option>Receptionist</option><option>Manager</option></select></div></div>
+    <div class="frow"><div class="fg"><label class="fl">Phone</label><input type="text" class="fc" id="st-phone"></div><div class="fg"><label class="fl">Commission %</label><input type="number" class="fc" id="st-comm" value="15" min="0" max="100"></div></div>
+    <div class="frow"><div class="fg"><label class="fl">Colour</label><input type="color" class="fc" id="st-color" value="#C9A84C" style="padding:4px;height:42px"></div><div class="fg"><label class="fl">Rating (1-5)</label><input type="number" class="fc" id="st-rating" value="5.0" min="1" max="5" step="0.1"></div></div>
+    <div class="fg"><label class="fl">Specialties</label><input type="text" class="fc" id="st-spec" placeholder="Fades, Braiding..."></div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeM('m-staff')">Cancel</button><button class="btn btn-primary" onclick="saveStaff()">Save</button></div>
+  </div>
+</div>
+<!-- INVENTORY MODAL -->
+<div class="modal-bd" id="m-inv">
+  <div class="modal">
+    <div class="modal-title"><span id="inv-m-ttl">Add Item</span><button class="btn btn-ghost btn-xs" onclick="closeM('m-inv')"><i class="fas fa-times"></i></button></div>
+    <input type="hidden" id="inv-eid">
+    <div class="frow"><div class="fg"><label class="fl">Product Name *</label><input type="text" class="fc" id="i-name"></div><div class="fg"><label class="fl">Category</label><select class="fc" id="i-cat"><option>Shampoo</option><option>Oil</option><option>Equipment</option><option>Color</option><option>Styling</option><option>Grooming</option><option>Other</option></select></div></div>
+    <div class="frow"><div class="fg"><label class="fl">Quantity *</label><input type="number" class="fc" id="i-qty" min="0"></div><div class="fg"><label class="fl">Unit</label><input type="text" class="fc" id="i-unit" placeholder="bottles, pcs..."></div></div>
+    <div class="frow"><div class="fg"><label class="fl">Min Stock</label><input type="number" class="fc" id="i-min" min="0"></div><div class="fg"><label class="fl">Unit Price (GH₵)</label><input type="number" class="fc" id="i-price" min="0"></div></div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeM('m-inv')">Cancel</button><button class="btn btn-primary" onclick="saveInv()">Save</button></div>
+  </div>
+</div>
+<!-- RESTOCK MODAL -->
+<div class="modal-bd" id="m-restock">
+  <div class="modal">
+    <div class="modal-title"><span id="rst-ttl">Restock Item</span><button class="btn btn-ghost btn-xs" onclick="closeM('m-restock')"><i class="fas fa-times"></i></button></div>
+    <input type="hidden" id="rst-eid">
+    <div class="fg"><label class="fl">Current Stock: <strong id="rst-cur"></strong></label></div>
+    <div class="fg"><label class="fl">Add Quantity *</label><input type="number" class="fc" id="rst-qty" min="1" value="10"></div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeM('m-restock')">Cancel</button><button class="btn btn-primary" onclick="doRestock()">Restock</button></div>
+  </div>
+</div>
+<!-- BILLING MODAL -->
+<div class="modal-bd" id="m-bill">
+  <div class="modal">
+    <div class="modal-title"><span>New Invoice</span><button class="btn btn-ghost btn-xs" onclick="closeM('m-bill')"><i class="fas fa-times"></i></button></div>
+    <div class="frow"><div class="fg"><label class="fl">Customer *</label><select class="fc" id="ib-cust"></select></div><div class="fg"><label class="fl">Appointment Ref</label><select class="fc" id="ib-appt"><option value="">— None —</option></select></div></div>
+    <div class="fg"><label class="fl">Services Description *</label><input type="text" class="fc" id="ib-svcs" placeholder="e.g. Haircut + Beard Grooming"></div>
+    <div class="frow"><div class="fg"><label class="fl">Amount (GH₵) *</label><input type="number" class="fc" id="ib-total" min="0"></div><div class="fg"><label class="fl">Payment Method</label><select class="fc" id="ib-pay"><option>Cash</option><option>Card</option><option>Mobile Money</option></select></div></div>
+    <div class="fg"><label class="fl">Status</label><select class="fc" id="ib-stat"><option>paid</option><option>pending</option></select></div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeM('m-bill')">Cancel</button><button class="btn btn-primary" onclick="saveBill()">Generate Invoice</button></div>
+  </div>
+</div>
+<!-- AI DETAIL MODAL -->
+<div class="modal-bd" id="m-ai-det">
+  <div class="modal">
+    <div class="modal-title"><span>AI Recommendation</span><button class="btn btn-ghost btn-xs" onclick="closeM('m-ai-det')"><i class="fas fa-times"></i></button></div>
+    <div id="ai-det-body" style="font-size:14px;line-height:1.7"></div>
+    <div class="modal-footer"><button class="btn btn-ghost" onclick="closeM('m-ai-det')">Close</button></div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════
+// STORAGE
+// ══════════════════════════════════════
+const LS={
+  get(k,d){try{const v=localStorage.getItem('bc_'+k);return v!=null?JSON.parse(v):d}catch{return d}},
+  set(k,v){try{localStorage.setItem('bc_'+k,JSON.stringify(v))}catch(e){console.warn(e)}}
+};
+
+const TODAY='2026-05-12';
+
+// ══════════════════════════════════════
+// SEED DATA
+// ══════════════════════════════════════
+const SEED={
+  appointments:[
+    {id:'APT-001',customer:'Kweku Mensah',service:'Haircut (Men)',barber:'Moses Asante',time:'09:00',date:'2026-05-12',amount:50,status:'completed',notes:''},
+    {id:'APT-002',customer:'Ama Owusu',service:'Braiding',barber:'Abena Boateng',time:'09:30',date:'2026-05-12',amount:60,status:'in-progress',notes:''},
+    {id:'APT-003',customer:'Yaw Darko',service:'Beard Grooming',barber:'Kwame Osei',time:'10:00',date:'2026-05-12',amount:40,status:'confirmed',notes:'Light trim only'},
+    {id:'APT-004',customer:'Efua Asante',service:'Hair Coloring',barber:'Akosua Frimpong',time:'10:30',date:'2026-05-12',amount:100,status:'pending',notes:''},
+    {id:'APT-005',customer:'Kofi Boateng',service:'Facial Treatment',barber:'Moses Asante',time:'11:00',date:'2026-05-12',amount:50,status:'confirmed',notes:''},
+    {id:'APT-006',customer:'Adjoa Manu',service:'Haircut (Women)',barber:'Abena Boateng',time:'11:30',date:'2026-05-12',amount:60,status:'confirmed',notes:''},
+    {id:'APT-007',customer:'Fiifi Agyei',service:'Haircut (Men)',barber:'Kwame Osei',time:'14:00',date:'2026-05-13',amount:50,status:'confirmed',notes:''},
+    {id:'APT-008',customer:'Adwoa Tetteh',service:'Braiding',barber:'Akosua Frimpong',time:'15:00',date:'2026-05-13',amount:60,status:'pending',notes:''}
+  ],
+  customers:[
+    {id:'C001',name:'Kweku Mensah',gender:'Male',phone:'024-456-7890',email:'kweku@email.com',visits:12,points:240,last:'2026-05-12',notes:'Regular'},
+    {id:'C002',name:'Ama Owusu',gender:'Female',phone:'020-123-4567',email:'ama@email.com',visits:8,points:160,last:'2026-05-12',notes:''},
+    {id:'C003',name:'Yaw Darko',gender:'Male',phone:'026-789-0123',email:'yaw@email.com',visits:5,points:100,last:'2026-05-09',notes:''},
+    {id:'C004',name:'Efua Asante',gender:'Female',phone:'055-234-5678',email:'efua@email.com',visits:15,points:300,last:'2026-05-08',notes:'VIP'},
+    {id:'C005',name:'Kofi Boateng',gender:'Male',phone:'050-345-6789',email:'kofi@email.com',visits:3,points:60,last:'2026-05-07',notes:''},
+    {id:'C006',name:'Adjoa Manu',gender:'Female',phone:'024-567-8901',email:'adjoa@email.com',visits:9,points:180,last:'2026-05-06',notes:''},
+    {id:'C007',name:'Fiifi Agyei',gender:'Male',phone:'027-890-1234',email:'fiifi@email.com',visits:2,points:40,last:'2026-05-01',notes:''},
+    {id:'C008',name:'Adwoa Tetteh',gender:'Female',phone:'024-901-2345',email:'adwoa@email.com',visits:6,points:120,last:'2026-04-28',notes:''}
+  ],
+  services:[
+    {id:'S001',name:'Haircut (Men)',icon:'fa-cut',cat:'Haircut',desc:'Classic & modern cuts for all hair types',price:50,duration:30},
+    {id:'S002',name:'Haircut (Women)',icon:'fa-scissors',cat:'Haircut',desc:'Precision cuts tailored to face shape',price:60,duration:45},
+    {id:'S003',name:'Beard Grooming',icon:'fa-user',cat:'Grooming',desc:'Shape, trim, and hot towel finish',price:40,duration:20},
+    {id:'S004',name:'Hair Coloring',icon:'fa-palette',cat:'Coloring',desc:'Full color, highlights & ombre treatments',price:100,duration:90},
+    {id:'S005',name:'Braiding',icon:'fa-infinity',cat:'Braiding',desc:'Box braids, cornrows, twists & more',price:60,duration:120},
+    {id:'S006',name:'Facial Treatment',icon:'fa-spa',cat:'Facial',desc:'Deep cleanse, steam & moisturizing mask',price:50,duration:45}
+  ],
+  staff:[
+    {id:'ST001',name:'Moses Asante',role:'Senior Barber',color:'#C9A84C',initials:'MA',avail:true,clients:186,rating:4.9,commission:20,phone:'024-111-2222',specialties:'Fades, Waves'},
+    {id:'ST002',name:'Abena Boateng',role:'Hair Stylist',color:'#7B68EE',initials:'AB',avail:true,clients:142,rating:4.8,commission:18,phone:'024-222-3333',specialties:'Braiding, Coloring'},
+    {id:'ST003',name:'Kwame Osei',role:'Barber',color:'#2E7D52',initials:'KO',avail:true,clients:98,rating:4.7,commission:15,phone:'024-333-4444',specialties:'Fades, Beards'},
+    {id:'ST004',name:'Akosua Frimpong',role:'Senior Stylist',color:'#E67E22',initials:'AF',avail:false,clients:210,rating:5.0,commission:22,phone:'024-444-5555',specialties:'Coloring, Treatments'},
+    {id:'ST005',name:'Nana Adu',role:'Barber',color:'#C0392B',initials:'NA',avail:true,clients:64,rating:4.5,commission:15,phone:'024-555-6666',specialties:'Fades'},
+    {id:'ST006',name:'Yaa Mensah',role:'Receptionist',color:'#16A085',initials:'YM',avail:true,clients:0,rating:4.9,commission:10,phone:'024-666-7777',specialties:'Customer Care'}
+  ],
+  inventory:[
+    {id:'I001',name:'Wella Shampoo',cat:'Shampoo',qty:18,unit:'bottles',min:5,price:45},
+    {id:'I002',name:'Argan Oil',cat:'Oil',qty:3,unit:'bottles',min:4,price:80},
+    {id:'I003',name:'Clippers (Wahl)',cat:'Equipment',qty:6,unit:'pieces',min:2,price:350},
+    {id:'I004',name:'Hair Dye Set',cat:'Color',qty:12,unit:'sets',min:5,price:120},
+    {id:'I005',name:'Edge Control',cat:'Styling',qty:2,unit:'jars',min:3,price:30},
+    {id:'I006',name:'Shaving Cream',cat:'Grooming',qty:22,unit:'tubes',min:6,price:25}
+  ],
+  billing:[
+    {id:'INV-001',customer:'Kweku Mensah',date:'2026-05-12',services:'Haircut + Beard',total:90,payment:'Mobile Money',status:'paid',apptRef:'APT-001'},
+    {id:'INV-002',customer:'Ama Owusu',date:'2026-05-12',services:'Braiding',total:60,payment:'Cash',status:'paid',apptRef:'APT-002'},
+    {id:'INV-003',customer:'Efua Asante',date:'2026-05-11',services:'Hair Coloring',total:100,payment:'Card',status:'pending',apptRef:''},
+    {id:'INV-004',customer:'Yaw Darko',date:'2026-05-11',services:'Beard Grooming',total:40,payment:'Cash',status:'paid',apptRef:''}
+  ],
+  notifications:[
+    {id:'N001',type:'appt',msg:'APT-002 in progress — Ama Owusu (Braiding)',time:'09:30',read:false},
+    {id:'N002',type:'stock',msg:'Low stock: Argan Oil — 3 bottles (min: 4)',time:'08:00',read:false},
+    {id:'N003',type:'stock',msg:'Low stock: Edge Control — 2 jars (min: 3)',time:'08:05',read:false},
+    {id:'N004',type:'pay',msg:'Payment received: INV-001 — GH₵ 90 (Mobile Money)',time:'09:15',read:true}
+  ],
+  aiHistory:[]
+};
+
+// Seed on first run
+Object.keys(SEED).forEach(k=>{if(localStorage.getItem('bc_'+k)==null)LS.set(k,SEED[k]);});
+
+// ══════════════════════════════════════
+// DB GETTERS/SETTERS
+// ══════════════════════════════════════
+const DB={
+  get appts(){return LS.get('appointments',[]);}, set appts(v){LS.set('appointments',v);},
+  get custs(){return LS.get('customers',[]);}, set custs(v){LS.set('customers',v);},
+  get svcs(){return LS.get('services',[]);}, set svcs(v){LS.set('services',v);},
+  get staff(){return LS.get('staff',[]);}, set staff(v){LS.set('staff',v);},
+  get inv(){return LS.get('inventory',[]);}, set inv(v){LS.set('inventory',v);},
+  get bills(){return LS.get('billing',[]);}, set bills(v){LS.set('billing',v);},
+  get notifs(){return LS.get('notifications',[]);}, set notifs(v){LS.set('notifications',v);},
+  get aiHist(){return LS.get('aiHistory',[]);}, set aiHist(v){LS.set('aiHistory',v);}
+};
+
+// ══════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════
+let _cfmResolve=null;
+const uid=p=>p+'-'+Date.now().toString(36).toUpperCase().slice(-6);
+const fmt=n=>Number(n||0).toLocaleString();
+
+function toast(msg,type='info'){
+  const el=document.createElement('div');
+  el.className='toast'+(type==='error'?' err':type==='success'?' ok':'');
+  el.textContent=msg;
+  document.getElementById('toast-wrap').appendChild(el);
+  setTimeout(()=>el.remove(),3400);
+}
+
+function pill(s){
+  const cls={confirmed:'p-confirmed',pending:'p-pending',cancelled:'p-cancelled',completed:'p-completed','in-progress':'p-in-progress',paid:'p-paid'};
+  const ic={confirmed:'●',pending:'◔',cancelled:'✕',completed:'✓','in-progress':'▶',paid:'✓'};
+  return`<span class="pill ${cls[s]||''}">${ic[s]||'?'} ${s}</span>`;
+}
+
+function confirm2(title,msg,ok='Delete'){
+  return new Promise(res=>{
+    document.getElementById('cfm-title').textContent=title;
+    document.getElementById('cfm-msg').textContent=msg;
+    document.getElementById('cfm-ok').textContent=ok;
+    document.getElementById('cfm').classList.add('open');
+    _cfmResolve=res;
+  });
+}
+function resolveConfirm(v){
+  document.getElementById('cfm').classList.remove('open');
+  if(_cfmResolve)_cfmResolve(v);
+  _cfmResolve=null;
+}
+
+// ══════════════════════════════════════
+// AUTH
+// ══════════════════════════════════════
+const USERS={admin:{pass:'admin',name:'Admin User',role:'Administrator'},barber:{pass:'barber',name:'Moses Asante',role:'Senior Barber'},reception:{pass:'reception',name:'Yaa Mensah',role:'Receptionist'}};
+let darkMode=LS.get('theme','light')==='dark';
+let calSel=TODAY;
+
+function setRole(r,btn){document.querySelectorAll('.role-tab').forEach(t=>t.classList.remove('active'));btn.classList.add('active');}
+
+function doLogin(){
+  const u=document.getElementById('lu').value.trim().toLowerCase();
+  const p=document.getElementById('lp').value;
+  const usr=USERS[u];
+  if(!usr||usr.pass!==p){document.getElementById('lerr').style.display='block';return;}
+  document.getElementById('lerr').style.display='none';
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('app').classList.add('visible');
+  document.getElementById('uname').textContent=usr.name;
+  document.getElementById('urole').textContent=usr.role;
+  document.getElementById('uavatar').textContent=usr.name.split(' ').map(w=>w[0]).join('');
+  applyTheme();
+  initAll();
+}
+
+function doLogout(){
+  document.getElementById('app').classList.remove('visible');
+  document.getElementById('login-screen').style.display='';
+  document.getElementById('lu').value='';
+  document.getElementById('lp').value='';
+}
+
+function applyTheme(){
+  document.documentElement.setAttribute('data-theme',darkMode?'dark':'light');
+  document.getElementById('ticon').className=darkMode?'fas fa-sun':'fas fa-moon';
+}
+
+function toggleTheme(){darkMode=!darkMode;LS.set('theme',darkMode?'dark':'light');applyTheme();}
+
+// ══════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════
+const TITLES={dashboard:'Dashboard',appointments:'Appointments',customers:'Customers',services:'Services',staff:'Staff Management',inventory:'Inventory',billing:'Billing & Payments',reports:'Reports & Analytics',ai:'AI Stylist',notifications:'Notifications'};
+
+function go(page,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const pg=document.getElementById('page-'+page);if(pg)pg.classList.add('active');
+  if(el)el.classList.add('active');
+  document.getElementById('ptitle').textContent=TITLES[page]||page;
+  if(page==='reports')renderReports();
+  if(page==='notifications')renderNotifs();
+  if(page==='ai')renderAIHist();
+  if(page==='appointments'){renderAppts();renderCal();}
+}
+
+// ══════════════════════════════════════
+// MODALS
+// ══════════════════════════════════════
+function openM(id){document.getElementById(id).classList.add('open');}
+function closeM(id){document.getElementById(id).classList.remove('open');}
+document.addEventListener('click',e=>{if(e.target.classList.contains('modal-bd'))e.target.classList.remove('open');});
+
+// ══════════════════════════════════════
+// INIT
+// ══════════════════════════════════════
+function initAll(){
+  fillApptDDs();fillBillDDs();fillBrFilter();fillCatFilter();
+  renderDash();renderAppts();renderCusts();renderSvcs();renderStaff();renderInv();renderBilling();renderCal();renderSlots();
+  updateBadge();
+}
+
+// ══════════════════════════════════════
+// DROPDOWN FILLERS
+// ══════════════════════════════════════
+function fillApptDDs(){
+  // customers
+  const mc=document.getElementById('m-cust');const pv=mc.value;
+  mc.innerHTML='<option value="">— Customer —</option>'+DB.custs.map(c=>`<option${c.name===pv?' selected':''}>${c.name}</option>`).join('');
+  // barbers
+  const mb=document.getElementById('m-barber');const pvb=mb.value;
+  mb.innerHTML='<option value="">— Barber —</option>'+DB.staff.filter(s=>s.role!=='Receptionist').map(s=>`<option${s.name===pvb?' selected':''}>${s.name}</option>`).join('');
+  // services
+  const ms=document.getElementById('m-service');const pvs=ms.value;
+  ms.innerHTML='<option value="">— Service —</option>'+DB.svcs.map(s=>`<option value="${s.name}" data-price="${s.price}"${s.name===pvs?' selected':''}>${s.name} — GH₵${s.price}</option>`).join('');
+}
+
+function fillBillDDs(){
+  document.getElementById('ib-cust').innerHTML='<option value="">— Customer —</option>'+DB.custs.map(c=>`<option>${c.name}</option>`).join('');
+  document.getElementById('ib-appt').innerHTML='<option value="">— None —</option>'+DB.appts.map(a=>`<option value="${a.id}">${a.id} · ${a.customer}</option>`).join('');
+}
+
+function fillBrFilter(){
+  const cur=document.getElementById('af-br').value;
+  document.getElementById('af-br').innerHTML='<option value="">All Staff</option>'+DB.staff.map(s=>`<option${s.name===cur?' selected':''}>${s.name}</option>`).join('');
+}
+
+function fillCatFilter(){
+  const cats=[...new Set(DB.inv.map(i=>i.cat))];
+  const cur=document.getElementById('inv-cf').value;
+  document.getElementById('inv-cf').innerHTML='<option value="">All Categories</option>'+cats.map(c=>`<option${c===cur?' selected':''}>${c}</option>`).join('');
+}
+
+function syncAmt(){
+  const sel=document.getElementById('m-service');
+  const opt=sel.options[sel.selectedIndex];
+  if(opt&&opt.dataset.price)document.getElementById('m-amt').value=opt.dataset.price;
+}
+
+function clrApptF(){['af-st','af-br'].forEach(id=>document.getElementById(id).value='');document.getElementById('af-dt').value='';renderAppts();}
+
+// ══════════════════════════════════════
+// NOTIFICATIONS
+// ══════════════════════════════════════
+function addNotif(type,msg){
+  const ns=[...DB.notifs];
+  ns.unshift({id:uid('N'),type,msg,time:'Just now',read:false});
+  DB.notifs=ns.slice(0,60);
+  updateBadge();
+}
+
+function updateBadge(){
+  const n=DB.notifs.filter(x=>!x.read).length;
+  const b=document.getElementById('nbadge');
+  b.style.display=n?'inline-flex':'none';b.textContent=n;
+}
+
+function markRead(id){
+  const ns=[...DB.notifs];const i=ns.findIndex(n=>n.id===id);
+  if(i>-1)ns[i].read=true;DB.notifs=ns;renderNotifs();updateBadge();
+}
+
+function clrNotifs(){DB.notifs=DB.notifs.map(n=>({...n,read:true}));renderNotifs();updateBadge();}
+
+function delNotif(id){DB.notifs=DB.notifs.filter(n=>n.id!==id);renderNotifs();updateBadge();}
+
+function renderNotifs(){
+  const imap={appt:'ni-appt fa-calendar-check',pay:'ni-pay fa-coins',stock:'ni-stock fa-boxes',info:'ni-info fa-info-circle'};
+  document.getElementById('notif-list').innerHTML=DB.notifs.length?DB.notifs.map(n=>{
+    const parts=(imap[n.type]||'ni-info fa-bell').split(' ');
+    return`<div class="ni"${n.read?' style="opacity:.55"':''}>
+      <div class="ni-icon ${parts[0]}"><i class="fas ${parts[1]}"></i></div>
+      <div class="ni-text">${!n.read?'<span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--gold);margin-right:5px;vertical-align:middle"></span>':''}${n.msg}<div class="ni-time">${n.time}</div></div>
+      <div style="display:flex;gap:4px;flex-shrink:0">
+        ${!n.read?`<button class="btn btn-ghost btn-xs" onclick="markRead('${n.id}')">Read</button>`:''}
+        <button class="btn btn-danger btn-xs" onclick="delNotif('${n.id}')"><i class="fas fa-times"></i></button>
+      </div></div>`;
+  }).join(''):'<div style="color:var(--text3);padding:24px;text-align:center;font-size:14px">No notifications</div>';
+}
+
+// ══════════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════════
+function renderDash(){
+  const appts=DB.appts;
+  const todayA=appts.filter(a=>a.date===TODAY);
+  const done=todayA.filter(a=>a.status==='completed');
+  const rev=done.reduce((s,a)=>s+Number(a.amount),0);
+  const onDuty=DB.staff.filter(s=>s.avail).length;
+  const absent=DB.staff.length-onDuty;
+  document.getElementById('s-rev').textContent='GH₵ '+fmt(rev);
+  document.getElementById('s-rev-n').textContent=done.length+' completed today';
+  document.getElementById('s-appt').textContent=todayA.length;
+  document.getElementById('s-appt-n').textContent=todayA.filter(a=>a.status==='pending').length+' pending';
+  document.getElementById('s-served').textContent=done.length;
+  document.getElementById('s-served-n').textContent=todayA.filter(a=>!['completed','cancelled'].includes(a.status)).length+' remaining';
+  document.getElementById('s-staff').textContent=onDuty+'/'+DB.staff.length;
+  const sn=document.getElementById('s-staff-n');
+  sn.textContent=absent>0?absent+' absent today':'Full team on duty';
+  sn.className='card-note'+(absent>0?' down':'');
+
+  // Mini table today
+  document.getElementById('d-appt-tbody').innerHTML=todayA.slice(0,6).map(a=>`
+    <tr><td>${a.time}</td><td><strong>${a.customer}</strong></td><td>${a.service}</td><td>${a.barber.split(' ')[0]}</td><td>${pill(a.status)}</td>
+    <td><button class="btn btn-ghost btn-xs" onclick="cycleStatus('${a.id}')"><i class="fas fa-sync-alt"></i></button></td></tr>`).join('');
+
+  // Upcoming
+  const up=appts.filter(a=>['confirmed','pending'].includes(a.status)&&a.date>=TODAY).slice(0,5);
+  document.getElementById('upcoming').innerHTML=up.length?up.map(a=>`
+    <div class="ni">
+      <div class="ni-icon ni-appt"><i class="fas fa-calendar"></i></div>
+      <div class="ni-text"><strong>${a.customer}</strong> — ${a.service}<div class="ni-time">${a.date} · ${a.time} · ${a.barber.split(' ')[0]}</div></div>
+    </div>`).join(''):'<div style="color:var(--text3);font-size:13px;padding:8px 0">No upcoming appointments</div>';
+
+  renderWeekChart('week');
+  drawDonut();
+}
+
+function renderWeekChart(mode){
+  let labels,vals;
+  if(mode==='week'){
+    const dates=['2026-05-11','2026-05-12','2026-05-13','2026-05-14','2026-05-15','2026-05-16','2026-05-17'];
+    labels=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+    vals=dates.map(d=>DB.appts.filter(a=>a.date===d&&a.status==='completed').reduce((s,a)=>s+Number(a.amount),0));
+  } else {
+    labels=['Jan','Feb','Mar','Apr','May'];vals=[28000,32000,29500,38000,48200];
+  }
+  const mx=Math.max(...vals,1);
+  document.getElementById('wchart').innerHTML=vals.map((v,i)=>`<div class="chart-bar${v===Math.max(...vals,1)&&v>0?' hi':''}" style="height:${Math.round(v/mx*140)}px" title="GH₵ ${fmt(v)}"></div>`).join('');
+  document.getElementById('wlabels').innerHTML=labels.map(l=>`<div class="chart-lbl">${l}</div>`).join('');
+}
+
+function drawDonut(){
+  const done=DB.appts.filter(a=>a.status==='completed');
+  const map={};done.forEach(a=>{map[a.service]=(map[a.service]||0)+1;});
+  const colors=['#C9A84C','#7B68EE','#2E7D52','#E67E22','#C0392B','#16A085'];
+  let data=Object.entries(map).map(([k,v],i)=>({label:k,val:v,color:colors[i%colors.length]}));
+  if(!data.length)data=[{label:'No data',val:1,color:'#9B9385'}];
+  const total=data.reduce((s,d)=>s+d.val,0);
+  const cx=65,cy=65,r=50,inner=32;
+  let ang=-Math.PI/2,paths='';
+  data.forEach(d=>{
+    const sw=(d.val/total)*2*Math.PI;
+    const x1=cx+r*Math.cos(ang),y1=cy+r*Math.sin(ang);
+    const x2=cx+r*Math.cos(ang+sw),y2=cy+r*Math.sin(ang+sw);
+    const ix1=cx+inner*Math.cos(ang),iy1=cy+inner*Math.sin(ang);
+    const ix2=cx+inner*Math.cos(ang+sw),iy2=cy+inner*Math.sin(ang+sw);
+    const lg=sw>Math.PI?1:0;
+    paths+=`<path d="M${x1},${y1} A${r},${r} 0 ${lg} 1 ${x2},${y2} L${ix2},${iy2} A${inner},${inner} 0 ${lg} 0 ${ix1},${iy1} Z" fill="${d.color}" opacity=".88"/>`;
+    ang+=sw;
+  });
+  const bg=darkMode?'#1C1A16':'#fff';
+  paths+=`<circle cx="${cx}" cy="${cy}" r="${inner-2}" fill="${bg}"/>`;
+  paths+=`<text x="${cx}" y="${cy-5}" text-anchor="middle" font-size="10" fill="#9B9385" font-family="DM Sans">Total</text>`;
+  paths+=`<text x="${cx}" y="${cy+11}" text-anchor="middle" font-size="15" font-weight="600" fill="${darkMode?'#EDE9E0':'#2B2820'}" font-family="Playfair Display">${total}</text>`;
+  document.getElementById('donut').innerHTML=paths;
+  document.getElementById('donut-legend').innerHTML=data.slice(0,5).map(d=>`<div style="display:flex;align-items:center;gap:6px;margin-bottom:5px"><span style="width:9px;height:9px;border-radius:50%;background:${d.color};flex-shrink:0"></span><span style="font-size:11px;color:var(--text2);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${d.label}</span><strong style="font-size:11px">${Math.round(d.val/total*100)}%</strong></div>`).join('');
+}
+
+// ══════════════════════════════════════
+// APPOINTMENTS
+// ══════════════════════════════════════
+function openApptModal(id=null){
+  fillApptDDs();
+  document.getElementById('appt-eid').value=id||'';
+  document.getElementById('appt-m-ttl').textContent=id?'Edit Appointment':'Book Appointment';
+  if(id){
+    const a=DB.appts.find(x=>x.id===id);if(!a)return;
+    document.getElementById('m-cust').value=a.customer;
+    document.getElementById('m-barber').value=a.barber;
+    document.getElementById('m-service').value=a.service;
+    document.getElementById('m-date').value=a.date;
+    document.getElementById('m-time').value=a.time;
+    document.getElementById('m-amt').value=a.amount;
+    document.getElementById('m-stat').value=a.status;
+    document.getElementById('m-notes').value=a.notes||'';
+  } else {
+    ['m-cust','m-barber','m-service','m-notes'].forEach(i=>document.getElementById(i).value='');
+    document.getElementById('m-date').value=TODAY;
+    document.getElementById('m-time').value='';
+    document.getElementById('m-amt').value='';
+    document.getElementById('m-stat').value='pending';
+  }
+  openM('m-appt');
+}
+
+function saveAppt(){
+  const customer=document.getElementById('m-cust').value;
+  const barber=document.getElementById('m-barber').value;
+  const service=document.getElementById('m-service').value;
+  const date=document.getElementById('m-date').value;
+  const time=document.getElementById('m-time').value;
+  const amount=Number(document.getElementById('m-amt').value)||0;
+  const status=document.getElementById('m-stat').value;
+  const notes=document.getElementById('m-notes').value;
+  const eid=document.getElementById('appt-eid').value;
+  if(!customer||!barber||!service||!date||!time){toast('Fill all required fields','error');return;}
+  const list=[...DB.appts];
+  if(eid){
+    const idx=list.findIndex(a=>a.id===eid);
+    if(idx>-1)list[idx]={...list[idx],customer,barber,service,date,time,amount,status,notes};
+    toast('Appointment updated','success');
+  } else {
+    list.push({id:uid('APT'),customer,barber,service,date,time,amount,status,notes});
+    // award 10 loyalty points
+    const cs=[...DB.custs];const ci=cs.findIndex(c=>c.name===customer);
+    if(ci>-1){cs[ci].points=(cs[ci].points||0)+10;DB.custs=cs;}
+    addNotif('appt','New booking: '+customer+' — '+service+' on '+date+' at '+time);
+    toast('Appointment booked!','success');
+  }
+  DB.appts=list;
+  closeM('m-appt');
+  renderDash();renderAppts();renderCal();renderSlots();fillBillDDs();
+}
+
+function delAppt(id){
+  confirm2('Delete Appointment','This will be permanently removed.').then(ok=>{
+    if(!ok)return;
+    DB.appts=DB.appts.filter(a=>a.id!==id);
+    toast('Deleted','success');renderDash();renderAppts();renderCal();renderSlots();
+  });
+}
+
+const S_CYCLE=['pending','confirmed','in-progress','completed','cancelled'];
+function cycleStatus(id){
+  const list=[...DB.appts];const idx=list.findIndex(a=>a.id===id);if(idx<0)return;
+  const next=S_CYCLE[(S_CYCLE.indexOf(list[idx].status)+1)%S_CYCLE.length];
+  list[idx].status=next;
+  if(next==='completed'){
+    const a=list[idx];
+    // auto-create draft invoice
+    const bills=[...DB.bills];
+    if(!bills.find(b=>b.apptRef===a.id)){
+      bills.push({id:uid('INV'),customer:a.customer,date:TODAY,services:a.service,total:a.amount,payment:'Cash',status:'pending',apptRef:a.id});
+      DB.bills=bills;
+    }
+    // update customer stats
+    const cs=[...DB.custs];const ci=cs.findIndex(c=>c.name===a.customer);
+    if(ci>-1){cs[ci].visits=(cs[ci].visits||0)+1;cs[ci].points=(cs[ci].points||0)+10;cs[ci].last=TODAY;DB.custs=cs;}
+    addNotif('pay','Auto-invoice created for '+a.customer+' — GH₵ '+a.amount);
+  }
+  DB.appts=list;
+  toast('Status → '+next,'success');
+  renderDash();renderAppts();renderBilling();renderCusts();
+}
+
+function renderAppts(){
+  const sf=document.getElementById('af-st').value;
+  const bf=document.getElementById('af-br').value;
+  const df=document.getElementById('af-dt').value;
+  let data=[...DB.appts].sort((a,b)=>a.date.localeCompare(b.date)||a.time.localeCompare(b.time));
+  if(sf)data=data.filter(a=>a.status===sf);
+  if(bf)data=data.filter(a=>a.barber===bf);
+  if(df)data=data.filter(a=>a.date===df);
+  document.getElementById('appt-tbody').innerHTML=data.length?data.map(a=>`
+    <tr>
+      <td style="font-family:monospace;font-size:11px;color:var(--text3)">${a.id}</td>
+      <td><strong>${a.customer}</strong></td><td>${a.date} · ${a.time}</td><td>${a.service}</td>
+      <td>${a.barber.split(' ')[0]}</td><td>GH₵${a.amount}</td><td>${pill(a.status)}</td>
+      <td style="white-space:nowrap">
+        <button class="btn btn-ghost btn-xs" title="Cycle status" onclick="cycleStatus('${a.id}')"><i class="fas fa-sync-alt"></i></button>
+        <button class="btn btn-ghost btn-xs" onclick="openApptModal('${a.id}')"><i class="fas fa-edit"></i></button>
+        <button class="btn btn-danger btn-xs" onclick="delAppt('${a.id}')"><i class="fas fa-trash"></i></button>
+      </td></tr>`).join('')
+    :'<tr><td colspan="8" style="text-align:center;color:var(--text3);padding:24px">No appointments found</td></tr>';
+}
+
+// ══════════════════════════════════════
+// CALENDAR
+// ══════════════════════════════════════
+function renderCal(){
+  const apptDays=new Set(DB.appts.map(a=>a.date));
+  const hds=['Su','Mo','Tu','We','Th','Fr','Sa'];
+  let html=hds.map(d=>`<div class="cal-hd">${d}</div>`).join('');
+  // May 2026 starts on Friday (index 5), so pad with 5 days
+  for(let p=0;p<5;p++)html+=`<div class="cal-day dim">${26+p}</div>`;
+  for(let d=1;d<=31;d++){
+    const ds=`2026-05-${String(d).padStart(2,'0')}`;
+    html+=`<div class="cal-day${ds===TODAY?' today':''}${ds===calSel&&ds!==TODAY?' sel':''}${apptDays.has(ds)?' has-appt':''}" onclick="selDate('${ds}')">${d}</div>`;
+  }
+  document.getElementById('calgrid').innerHTML=html;
+}
+
+function selDate(d){
+  calSel=d;
+  document.getElementById('cal-sel-lbl').textContent=d;
+  renderCal();renderSlots();
+}
+
+function renderSlots(){
+  const slots=['08:00','08:30','09:00','09:30','10:00','10:30','11:00','11:30','14:00','14:30','15:00','15:30','16:00','16:30'];
+  const booked=new Set(DB.appts.filter(a=>a.date===calSel&&a.status!=='cancelled').map(a=>a.time));
+  document.getElementById('timeslots').innerHTML=slots.map(s=>{
+    const taken=booked.has(s);
+    return`<button class="btn btn-xs ${taken?'btn-danger':'btn-ghost'}" style="margin:3px;font-size:11px" onclick="quickBook('${s}',${taken})">${s}${taken?' <i class="fas fa-lock" style="font-size:8px"></i>':''}</button>`;
+  }).join('');
+}
+
+function quickBook(time,taken){
+  if(taken){toast('Slot already booked','error');return;}
+  fillApptDDs();
+  ['m-cust','m-barber','m-service','m-notes'].forEach(i=>document.getElementById(i).value='');
+  document.getElementById('m-date').value=calSel;
+  document.getElementById('m-time').value=time;
+  document.getElementById('m-amt').value='';
+  document.getElementById('m-stat').value='pending';
+  document.getElementById('appt-eid').value='';
+  document.getElementById('appt-m-ttl').textContent='Quick Book — '+time;
+  openM('m-appt');
+}
+
+// ══════════════════════════════════════
+// CUSTOMERS
+// ══════════════════════════════════════
+function openCustModal(id=null){
+  document.getElementById('cust-eid').value=id||'';
+  document.getElementById('cust-m-ttl').textContent=id?'Edit Customer':'Add Customer';
+  if(id){
+    const c=DB.custs.find(x=>x.id===id);if(!c)return;
+    document.getElementById('c-name').value=c.name;
+    document.getElementById('c-gender').value=c.gender;
+    document.getElementById('c-phone').value=c.phone;
+    document.getElementById('c-notes').value=c.notes||'';
+  } else {
+    ['c-name','c-phone','c-notes'].forEach(i=>document.getElementById(i).value='');
+    document.getElementById('c-gender').value='Male';
+  }
+  openM('m-customer');
+}
+
+function saveCust(){
+  const name=document.getElementById('c-name').value.trim();
+  const phone=document.getElementById('c-phone').value.trim();
+  if(!name||!phone){toast('Name and phone are required','error');return;}
+  const list=[...DB.custs];const eid=document.getElementById('cust-eid').value;
+  const obj={name,gender:document.getElementById('c-gender').value,phone,notes:document.getElementById('c-notes').value};
+  if(eid){
+    const idx=list.findIndex(c=>c.id===eid);
+    if(idx>-1)list[idx]={...list[idx],...obj};
+    toast('Customer updated','success');
+  } else {
+    list.push({...obj,id:uid('C'),visits:0,points:0,last:'Never'});
+    toast('Customer added','success');
+  }
+  DB.custs=list;closeM('m-customer');
+  renderCusts();fillApptDDs();fillBillDDs();
+}
+
+function delCust(id){
+  confirm2('Delete Customer','All data for this customer will be removed.').then(ok=>{
+    if(!ok)return;
+    DB.custs=DB.custs.filter(c=>c.id!==id);
+    toast('Deleted','success');renderCusts();
+  });
+}
+
+function renderCusts(){
+  const q=(document.getElementById('cust-q').value||'').toLowerCase();
+  const gf=document.getElementById('cust-gf').value;
+  let data=[...DB.custs];
+  if(q)data=data.filter(c=>c.name.toLowerCase().includes(q)||c.phone.includes(q));
+  if(gf)data=data.filter(c=>c.gender===gf);
+  document.getElementById('cust-tbody').innerHTML=data.length?data.map(c=>`
+    <tr>
+      <td><strong>${c.name}</strong>${c.notes?` <span style="font-size:11px;color:var(--text3)">[${c.notes}]</span>`:''}</td>
+      <td>${c.gender}</td><td>${c.phone}</td>
+      <td>${c.visits}</td><td style="color:var(--gold);font-weight:600">⭐${c.points}</td><td>${c.last}</td>
+      <td style="white-space:nowrap">
+        <button class="btn btn-ghost btn-xs" title="Book" onclick="openApptModal()"><i class="fas fa-calendar-plus"></i></button>
+        <button class="btn btn-ghost btn-xs" onclick="openCustModal('${c.id}')"><i class="fas fa-edit"></i></button>
+        <button class="btn btn-danger btn-xs" onclick="delCust('${c.id}')"><i class="fas fa-trash"></i></button>
+      </td></tr>`).join('')
+    :'<tr><td colspan="8" style="text-align:center;color:var(--text3);padding:24px">No customers found</td></tr>';
+}
+
+// ══════════════════════════════════════
+// SERVICES
+// ══════════════════════════════════════
+function openSvcModal(id=null){
+  document.getElementById('svc-eid').value=id||'';
+  document.getElementById('svc-m-ttl').textContent=id?'Edit Service':'Add Service';
+  if(id){
+    const s=DB.svcs.find(x=>x.id===id);if(!s)return;
+    document.getElementById('s-name').value=s.name;
+    document.getElementById('s-cat').value=s.cat;
+    document.getElementById('s-icon').value=s.icon;
+    document.getElementById('s-price').value=s.price;
+    document.getElementById('s-dur').value=s.duration;
+    document.getElementById('s-desc').value=s.desc||'';
+  } else {
+    ['s-name','s-price','s-dur','s-desc'].forEach(i=>document.getElementById(i).value='');
+    document.getElementById('s-icon').value='fa-cut';
+    document.getElementById('s-cat').value='Haircut';
+  }
+  openM('m-svc');
+}
+
+function saveSvc(){
+  const name=document.getElementById('s-name').value.trim();
+  const price=Number(document.getElementById('s-price').value);
+  if(!name||!price){toast('Name and price required','error');return;}
+  const list=[...DB.svcs];const eid=document.getElementById('svc-eid').value;
+  const obj={name,cat:document.getElementById('s-cat').value,icon:document.getElementById('s-icon').value||'fa-cut',price,duration:Number(document.getElementById('s-dur').value)||30,desc:document.getElementById('s-desc').value};
+  if(eid){const idx=list.findIndex(s=>s.id===eid);if(idx>-1)list[idx]={...list[idx],...obj};toast('Updated','success');}
+  else{list.push({...obj,id:uid('S')});toast('Service added','success');}
+  DB.svcs=list;closeM('m-svc');renderSvcs();fillApptDDs();
+}
+
+function delSvc(id){
+  confirm2('Delete Service','This service will be removed from the menu.').then(ok=>{
+    if(!ok)return;DB.svcs=DB.svcs.filter(s=>s.id!==id);
+    toast('Deleted','success');renderSvcs();fillApptDDs();
+  });
+}
+
+function renderSvcs(){
+  document.getElementById('svc-list').innerHTML=DB.svcs.length?DB.svcs.map(s=>`
+    <div class="svc-card">
+      <div class="svc-icon"><i class="fas ${s.icon}"></i></div>
+      <div class="svc-info">
+        <div class="svc-name">${s.name} <span style="font-size:11px;color:var(--text3)">${s.cat}</span></div>
+        <div class="svc-desc">${s.desc||''} · ${s.duration} min</div>
+      </div>
+      <div class="svc-price">GH₵${s.price}</div>
+      <button class="btn btn-ghost btn-sm" style="margin-left:8px" onclick="openSvcModal('${s.id}')"><i class="fas fa-edit"></i></button>
+      <button class="btn btn-danger btn-sm" onclick="delSvc('${s.id}')"><i class="fas fa-trash"></i></button>
+    </div>`).join(''):'<div style="color:var(--text3);padding:20px">No services added yet.</div>';
+}
+
+// ══════════════════════════════════════
+// STAFF
+// ══════════════════════════════════════
+function openStaffModal(id=null){
+  document.getElementById('staff-eid').value=id||'';
+  document.getElementById('staff-m-ttl').textContent=id?'Edit Staff':'Add Staff';
+  if(id){
+    const s=DB.staff.find(x=>x.id===id);if(!s)return;
+    document.getElementById('st-name').value=s.name;
+    document.getElementById('st-role').value=s.role;
+    document.getElementById('st-phone').value=s.phone||'';
+    document.getElementById('st-comm').value=s.commission;
+    document.getElementById('st-color').value=s.color;
+    document.getElementById('st-rating').value=s.rating;
+    document.getElementById('st-spec').value=s.specialties||'';
+  } else {
+    ['st-name','st-phone','st-spec'].forEach(i=>document.getElementById(i).value='');
+    document.getElementById('st-role').value='Barber';
+    document.getElementById('st-comm').value=15;
+    document.getElementById('st-color').value='#C9A84C';
+    document.getElementById('st-rating').value=5.0;
+  }
+  openM('m-staff');
+}
+
+function saveStaff(){
+  const name=document.getElementById('st-name').value.trim();
+  if(!name){toast('Name is required','error');return;}
+  const list=[...DB.staff];const eid=document.getElementById('staff-eid').value;
+  const initials=name.split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+  const obj={name,role:document.getElementById('st-role').value,phone:document.getElementById('st-phone').value,commission:Number(document.getElementById('st-comm').value),color:document.getElementById('st-color').value,rating:Number(document.getElementById('st-rating').value),specialties:document.getElementById('st-spec').value,initials};
+  if(eid){const idx=list.findIndex(s=>s.id===eid);if(idx>-1)list[idx]={...list[idx],...obj};toast('Updated','success');}
+  else{list.push({...obj,id:uid('ST'),avail:true,clients:0});toast('Staff added','success');}
+  DB.staff=list;closeM('m-staff');renderStaff();fillApptDDs();fillBrFilter();
+}
+
+function delStaff(id){
+  confirm2('Delete Staff','This staff member will be removed.').then(ok=>{
+    if(!ok)return;DB.staff=DB.staff.filter(s=>s.id!==id);
+    toast('Deleted','success');renderStaff();fillApptDDs();fillBrFilter();
+  });
+}
+
+function toggleAvail(id){
+  const list=[...DB.staff];const idx=list.findIndex(s=>s.id===id);if(idx<0)return;
+  list[idx].avail=!list[idx].avail;DB.staff=list;
+  toast(list[idx].name+' marked '+(list[idx].avail?'On Duty':'Off Duty'),'success');
+  renderStaff();renderDash();
+}
+
+function renderStaff(){
+  document.getElementById('staff-grid').innerHTML=DB.staff.length?DB.staff.map(s=>`
+    <div class="staff-card">
+      <div class="staff-av" style="background:${s.color}22;color:${s.color}">${s.initials}</div>
+      <div class="staff-nm">${s.name}</div>
+      <div class="staff-rl">${s.role}</div>
+      <div style="margin-bottom:10px;font-size:12px"><span class="adot ${s.avail?'on':'off'}"></span>${s.avail?'On Duty':'Off Duty'}</div>
+      <div class="staff-stats">
+        <div class="sst"><div class="sstv">${s.clients}</div><div style="font-size:11px;color:var(--text3)">Clients</div></div>
+        <div class="sst"><div class="sstv">${s.rating}</div><div style="font-size:11px;color:var(--text3)">Rating</div></div>
+        <div class="sst"><div class="sstv">${s.commission}%</div><div style="font-size:11px;color:var(--text3)">Comm.</div></div>
+      </div>
+      <div style="display:flex;gap:5px;justify-content:center;flex-wrap:wrap">
+        <button class="btn btn-ghost btn-xs" onclick="toggleAvail('${s.id}')">${s.avail?'Off Duty':'On Duty'}</button>
+        <button class="btn btn-ghost btn-xs" onclick="openStaffModal('${s.id}')"><i class="fas fa-edit"></i></button>
+        <button class="btn btn-danger btn-xs" onclick="delStaff('${s.id}')"><i class="fas fa-trash"></i></button>
+      </div>
+    </div>`).join(''):'<div style="color:var(--text3);padding:20px">No staff added yet.</div>';
+}
+
+// ══════════════════════════════════════
+// INVENTORY
+// ══════════════════════════════════════
+function openInvModal(id=null){
+  document.getElementById('inv-eid').value=id||'';
+  document.getElementById('inv-m-ttl').textContent=id?'Edit Item':'Add Item';
+  if(id){
+    const item=DB.inv.find(x=>x.id===id);if(!item)return;
+    document.getElementById('i-name').value=item.name;
+    document.getElementById('i-cat').value=item.cat;
+    document.getElementById('i-qty').value=item.qty;
+    document.getElementById('i-unit').value=item.unit;
+    document.getElementById('i-min').value=item.min;
+    document.getElementById('i-price').value=item.price;
+  } else {
+    ['i-name','i-qty','i-unit','i-min','i-price'].forEach(i=>document.getElementById(i).value='');
+    document.getElementById('i-cat').value='Shampoo';
+  }
+  openM('m-inv');
+}
+
+function saveInv(){
+  const name=document.getElementById('i-name').value.trim();
+  const qty=Number(document.getElementById('i-qty').value);
+  if(!name||qty<0||document.getElementById('i-qty').value===''){toast('Name and valid quantity required','error');return;}
+  const list=[...DB.inv];const eid=document.getElementById('inv-eid').value;
+  const obj={name,cat:document.getElementById('i-cat').value,qty,unit:document.getElementById('i-unit').value||'pcs',min:Number(document.getElementById('i-min').value)||0,price:Number(document.getElementById('i-price').value)||0};
+  if(eid){const idx=list.findIndex(i=>i.id===eid);if(idx>-1)list[idx]={...list[idx],...obj};toast('Updated','success');}
+  else{
+    list.push({...obj,id:uid('I')});
+    if(obj.qty<=obj.min)addNotif('stock','Low stock on new item: '+obj.name+' ('+obj.qty+' '+obj.unit+')');
+    toast('Item added','success');
+  }
+  DB.inv=list;closeM('m-inv');renderInv();fillCatFilter();
+}
+
+function delInv(id){
+  confirm2('Delete Item','This inventory item will be permanently removed.').then(ok=>{
+    if(!ok)return;DB.inv=DB.inv.filter(i=>i.id!==id);
+    toast('Deleted','success');renderInv();fillCatFilter();
+  });
+}
+
+function openRestock(id){
+  const item=DB.inv.find(i=>i.id===id);if(!item)return;
+  document.getElementById('rst-eid').value=id;
+  document.getElementById('rst-ttl').textContent='Restock: '+item.name;
+  document.getElementById('rst-cur').textContent=item.qty+' '+item.unit;
+  document.getElementById('rst-qty').value=10;
+  openM('m-restock');
+}
+
+function doRestock(){
+  const id=document.getElementById('rst-eid').value;
+  const add=Number(document.getElementById('rst-qty').value);
+  if(!add||add<1){toast('Enter a valid quantity','error');return;}
+  const list=[...DB.inv];const idx=list.findIndex(i=>i.id===id);if(idx<0)return;
+  list[idx].qty+=add;DB.inv=list;
+  toast('Restocked '+list[idx].name+' by '+add+' '+list[idx].unit,'success');
+  closeM('m-restock');renderInv();
+}
+
+function renderInv(){
+  const q=(document.getElementById('inv-q').value||'').toLowerCase();
+  const cf=document.getElementById('inv-cf').value;
+  let data=[...DB.inv];
+  if(q)data=data.filter(i=>i.name.toLowerCase().includes(q)||i.cat.toLowerCase().includes(q));
+  if(cf)data=data.filter(i=>i.cat===cf);
+  // Check for low stock notifications
+  DB.inv.forEach(item=>{
+    if(item.qty<=item.min){
+      const exists=DB.notifs.find(n=>n.msg.includes(item.name)&&n.type==='stock'&&!n.read);
+      if(!exists)addNotif('stock','Low stock: '+item.name+' ('+item.qty+' '+item.unit+', min: '+item.min+')');
+    }
+  });
+  document.getElementById('inv-tbody').innerHTML=data.length?data.map(item=>{
+    const pct=Math.round((item.qty/Math.max(item.min*3,item.qty,1))*100);
+    const cls=item.qty<=item.min?'critical':item.qty<=item.min*2?'low':'ok';
+    const alert=item.qty<=item.min?'<i class="fas fa-exclamation-triangle" style="color:var(--red);margin-left:5px" title="Low stock!"></i>':'';
+    return`<tr>
+      <td><strong>${item.name}</strong>${alert}</td>
+      <td><span class="pill p-pending" style="font-size:10px">${item.cat}</span></td>
+      <td style="font-weight:600">${item.qty}</td><td>${item.unit}</td><td>${item.min}</td>
+      <td style="min-width:90px">
+        <div class="inv-bar"><div class="inv-fill ${cls}" style="width:${Math.min(pct,100)}%"></div></div>
+        <span style="font-size:10px;color:var(--text3)">${pct}%</span>
+      </td>
+      <td>GH₵${item.price}</td>
+      <td style="white-space:nowrap">
+        <button class="btn btn-ghost btn-xs" onclick="openRestock('${item.id}')"><i class="fas fa-plus"></i> Restock</button>
+        <button class="btn btn-ghost btn-xs" onclick="openInvModal('${item.id}')"><i class="fas fa-edit"></i></button>
+        <button class="btn btn-danger btn-xs" onclick="delInv('${item.id}')"><i class="fas fa-trash"></i></button>
+      </td></tr>`;
+  }).join(''):'<tr><td colspan="8" style="text-align:center;color:var(--text3);padding:24px">No items found</td></tr>';
+}
+
+// ══════════════════════════════════════
+// BILLING
+// ══════════════════════════════════════
+function openBillModal(){
+  fillBillDDs();
+  openM('m-bill');
+}
+
+function saveBill(){
+  const customer=document.getElementById('ib-cust').value;
+  const services=document.getElementById('ib-svcs').value.trim();
+  const total=Number(document.getElementById('ib-total').value);
+  if(!customer||!services||!total){toast('Customer, services and amount required','error');return;}
+  const bill={id:uid('INV'),customer,date:TODAY,services,total,payment:document.getElementById('ib-pay').value,status:document.getElementById('ib-stat').value,apptRef:document.getElementById('ib-appt').value};
+  const list=[...DB.bills];list.push(bill);DB.bills=list;
+  if(bill.status==='paid')addNotif('pay','Payment received: '+bill.id+' — GH₵'+bill.total+' ('+bill.payment+')');
+  toast('Invoice created','success');closeM('m-bill');renderBilling();
+}
+
+function delBill(id){
+  confirm2('Delete Invoice','This invoice will be permanently removed.').then(ok=>{
+    if(!ok)return;DB.bills=DB.bills.filter(b=>b.id!==id);
+    toast('Deleted','success');renderBilling();
+  });
+}
+
+function markPaid(id){
+  const list=[...DB.bills];const idx=list.findIndex(b=>b.id===id);if(idx<0)return;
+  list[idx].status='paid';DB.bills=list;
+  addNotif('pay','Invoice '+id+' marked as paid — GH₵'+list[idx].total);
+  toast('Marked as paid','success');renderBilling();renderDash();
+}
+
+function printReceipt(id){
+  const b=DB.bills.find(x=>x.id===id);if(!b)return;
+  const pa=document.getElementById('parea');pa.style.display='block';
+  pa.innerHTML=`<div style="font-family:'DM Sans',sans-serif;max-width:400px;margin:0 auto;padding:32px;border:1px solid #ddd;border-radius:12px">
+    <div style="text-align:center;margin-bottom:20px"><div style="font-size:24px;font-family:'Playfair Display',serif;color:#C9A84C">✂ The Blade Studio</div><div style="font-size:11px;color:#9B9385;letter-spacing:2px;text-transform:uppercase">Unisex Barber Shop</div></div>
+    <hr style="border:none;border-top:1px dashed #ddd;margin:16px 0">
+    <table style="width:100%;font-size:13px;border-collapse:collapse">
+      <tr><td style="color:#9B9385;padding:4px 0">Invoice #</td><td style="text-align:right;font-weight:600">${b.id}</td></tr>
+      <tr><td style="color:#9B9385;padding:4px 0">Customer</td><td style="text-align:right">${b.customer}</td></tr>
+      <tr><td style="color:#9B9385;padding:4px 0">Date</td><td style="text-align:right">${b.date}</td></tr>
+      <tr><td style="color:#9B9385;padding:4px 0">Services</td><td style="text-align:right">${b.services}</td></tr>
+      <tr><td style="color:#9B9385;padding:4px 0">Payment</td><td style="text-align:right">${b.payment}</td></tr>
+      <tr><td style="color:#9B9385;padding:4px 0">Status</td><td style="text-align:right">${b.status.toUpperCase()}</td></tr>
+    </table>
+    <hr style="border:none;border-top:1px dashed #ddd;margin:16px 0">
+    <div style="display:flex;justify-content:space-between;font-size:20px;font-family:'Playfair Display',serif"><span>Total</span><strong style="color:#C9A84C">GH₵${b.total}</strong></div>
+    <div style="text-align:center;margin-top:24px;font-size:12px;color:#9B9385">Thank you for choosing The Blade Studio!<br>Visit us again soon ✂</div>
+  </div>`;
+  window.print();
+  setTimeout(()=>{pa.style.display='none';pa.innerHTML='';},1200);
+}
+
+function renderBilling(){
+  const f=document.getElementById('bill-f').value;
+  let data=[...DB.bills].sort((a,b)=>b.date.localeCompare(a.date));
+  if(f)data=data.filter(b=>b.status===f);
+  document.getElementById('bill-tbody').innerHTML=data.length?data.map(b=>`
+    <tr>
+      <td style="font-family:monospace;font-size:12px">${b.id}</td>
+      <td><strong>${b.customer}</strong></td><td>${b.date}</td><td>${b.services}</td>
+      <td><strong>GH₵${b.total}</strong></td><td>${b.payment}</td><td>${pill(b.status)}</td>
+      <td style="white-space:nowrap">
+        ${b.status==='pending'?`<button class="btn btn-ghost btn-xs" onclick="markPaid('${b.id}')"><i class="fas fa-check"></i> Paid</button>`:''}
+        <button class="btn btn-ghost btn-xs" onclick="printReceipt('${b.id}')"><i class="fas fa-print"></i></button>
+        <button class="btn btn-danger btn-xs" onclick="delBill('${b.id}')"><i class="fas fa-trash"></i></button>
+      </td></tr>`).join('')
+    :'<tr><td colspan="8" style="text-align:center;color:var(--text3);padding:24px">No invoices found</td></tr>';
+}
+
+// ══════════════════════════════════════
+// REPORTS
+// ══════════════════════════════════════
+function renderReports(){
+  const done=DB.appts.filter(a=>a.status==='completed');
+  const paid=DB.bills.filter(b=>b.status==='paid');
+  const rev=paid.reduce((s,b)=>s+Number(b.total),0);
+  const avg=paid.length?Math.round(rev/paid.length):0;
+  document.getElementById('r-rev').textContent='GH₵'+fmt(rev);
+  document.getElementById('r-custs').textContent=DB.custs.length;
+  document.getElementById('r-jobs').textContent=done.length;
+  document.getElementById('r-avg').textContent='GH₵'+avg;
+
+  // Monthly chart
+  const months=['Jan','Feb','Mar','Apr','May'];
+  const vals=[28000,32000,29500,38000,rev||48200];
+  const mx=Math.max(...vals,1);
+  document.getElementById('mchart').innerHTML=vals.map((v,i)=>`<div class="chart-bar${i===4?' hi':''}" style="height:${Math.round(v/mx*140)}px" title="GH₵${fmt(v)}"></div>`).join('');
+  document.getElementById('mlabels').innerHTML=months.map(m=>`<div class="chart-lbl">${m}</div>`).join('');
+
+  // Top services
+  const smap={};done.forEach(a=>{if(!smap[a.service])smap[a.service]={count:0,rev:0};smap[a.service].count++;smap[a.service].rev+=Number(a.amount);});
+  const top=Object.entries(smap).sort((a,b)=>b[1].rev-a[1].rev).slice(0,8);
+  document.getElementById('top-tbody').innerHTML=top.length?top.map(([n,d])=>`<tr><td>${n}</td><td>${d.count}</td><td>GH₵${fmt(d.rev)}</td></tr>`).join(''):'<tr><td colspan="3" style="color:var(--text3)">No completed jobs yet</td></tr>';
+
+  // Staff performance
+  document.getElementById('perf-tbody').innerHTML=DB.staff.map(s=>{
+    const sa=done.filter(a=>a.barber===s.name);
+    const sr=sa.reduce((t,a)=>t+Number(a.amount),0);
+    const sc=Math.round(sr*(s.commission/100));
+    return`<tr><td><strong>${s.name}</strong></td><td>${s.role}</td><td>${sa.length}</td><td>GH₵${fmt(sr)}</td><td>GH₵${fmt(sc)}</td><td>${s.rating} ⭐</td></tr>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════
+// AI STYLIST
+// ══════════════════════════════════════
+async function getAIRec(){
+  const face=document.getElementById('ai-face').value;
+  const hair=document.getElementById('ai-hair').value;
+  const life=document.getElementById('ai-life').value;
+  const gender=document.getElementById('ai-gender').value;
+  const notes=document.getElementById('ai-notes').value;
+  const resp=document.getElementById('ai-resp');
+  resp.style.display='block';
+  resp.innerHTML='<span class="ai-dot"></span><span class="ai-dot"></span><span class="ai-dot"></span>&nbsp; Getting recommendation...';
+
+  const prompt=`You are an expert barber and hairstylist. Give a personalised hairstyle recommendation for this client:
+- Face shape: ${face}
+- Hair type: ${hair}
+- Lifestyle: ${life}
+- Gender: ${gender}
+- Notes: ${notes||'None'}
+
+Format your response as:
+**Recommended Style**: [style name]
+**Why it works**: [2 sentences matching face shape and hair type]
+**Maintenance**: [1 sentence]
+**Add-on service to suggest**: [one service]
+
+Keep it friendly and concise.`;
+
+  let txt='';
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:prompt}]})
+    });
+    const data=await res.json();
+    txt=data.content?.map(c=>c.text||'').join('')||'Could not get recommendation.';
+  } catch(e){
+    const fallbacks={
+      Male:'**Recommended Style**: High Fade with Textured Top\n**Why it works**: A high fade perfectly frames an '+face.toLowerCase()+' face shape, while the textured top adds volume that suits your '+hair.toLowerCase()+' hair naturally. This versatile look transitions seamlessly between '+life.toLowerCase()+' settings.\n**Maintenance**: Visit every 3–4 weeks for a fresh line-up and use a light pomade daily.\n**Add-on service to suggest**: Beard shape-up for a complete polished look.',
+      Female:'**Recommended Style**: Layered Cut with Face-Framing Highlights\n**Why it works**: Layers flatter a '+face.toLowerCase()+' face shape beautifully, and your '+hair.toLowerCase()+' hair holds layered movement well. This style is perfect for a '+life.toLowerCase()+' lifestyle.\n**Maintenance**: Trim every 6–8 weeks and use a hydrating mask weekly.\n**Add-on service to suggest**: A glossing treatment to enhance shine and dimension.',
+      default:'**Recommended Style**: Personalised Versatile Cut\n**Why it works**: This style is tailored to complement a '+face.toLowerCase()+' face shape with '+hair.toLowerCase()+' hair texture for maximum impact.\n**Maintenance**: Regular trims every 4–6 weeks keep the style sharp.\n**Add-on service to suggest**: A deep conditioning treatment for healthy hair.'
+    };
+    txt=fallbacks[gender]||fallbacks.default;
+  }
+
+  resp.innerHTML='<div style="color:var(--gold);font-weight:600;margin-bottom:10px">✨ AI Recommendation</div>'+txt.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>');
+
+  // save to history
+  const hist=[...DB.aiHist];
+  hist.unshift({id:uid('AI'),face,hair,life,gender,notes,result:txt,date:TODAY});
+  DB.aiHist=hist.slice(0,30);
+  renderAIHist();
+}
+
+function showAIDet(id){
+  const h=DB.aiHist.find(x=>x.id===id);if(!h)return;
+  document.getElementById('ai-det-body').innerHTML=h.result.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>');
+  openM('m-ai-det');
+}
+
+function delAIRec(id){
+  DB.aiHist=DB.aiHist.filter(h=>h.id!==id);renderAIHist();toast('Deleted','success');
+}
+
+function renderAIHist(){
+  const hist=DB.aiHist;
+  document.getElementById('ai-hist').innerHTML=hist.length?hist.map(h=>`
+    <tr>
+      <td>${h.face}</td><td>${h.hair}</td><td>${h.gender}</td><td>${h.life}</td><td>${h.date}</td>
+      <td style="white-space:nowrap">
+        <button class="btn btn-ghost btn-xs" onclick="showAIDet('${h.id}')"><i class="fas fa-eye"></i></button>
+        <button class="btn btn-danger btn-xs" onclick="delAIRec('${h.id}')"><i class="fas fa-trash"></i></button>
+      </td></tr>`).join('')
+    :'<tr><td colspan="6" style="color:var(--text3);padding:16px">No recommendations yet</td></tr>';
+}
+
+// ══════════════════════════════════════
+// GLOBAL SEARCH
+// ══════════════════════════════════════
+function globalSearch(q){
+  if(!q||q.length<2)return;
+  const lq=q.toLowerCase();
+  const cm=DB.custs.filter(c=>c.name.toLowerCase().includes(lq)||c.phone.includes(lq));
+  const am=DB.appts.filter(a=>a.customer.toLowerCase().includes(lq)||a.service.toLowerCase().includes(lq));
+  if(cm.length){
+    go('customers',document.querySelector('.nav-item[onclick*="customers"]'));
+    document.getElementById('cust-q').value=q;renderCusts();
+  } else if(am.length){
+    go('appointments',document.querySelector('.nav-item[onclick*="appointments"]'));
+    renderAppts();
+  }
+}
+
+// Apply saved theme before login
+if(darkMode){document.documentElement.setAttribute('data-theme','dark');document.getElementById('ticon').className='fas fa-sun';}
+</script>
+</body>
+</html>
