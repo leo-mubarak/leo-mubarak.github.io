@@ -180,7 +180,42 @@ textarea.fc{resize:vertical;min-height:68px}
     <input type="password" id="lp" placeholder="Password" onkeydown="if(event.key==='Enter')doLogin()">
     <div class="login-err" id="lerr">Invalid username or password</div>
     <button class="btn-login" onclick="doLogin()">Sign In</button>
+    <div style="margin-top:14px"><a href="#" onclick="openResetModal();return false;" style="font-size:12px;color:#6B6557;text-decoration:none;border-bottom:1px dashed #6B6557;transition:color .2s" onmouseover="this.style.color='#C9A84C'" onmouseout="this.style.color='#6B6557'"><i class="fas fa-key" style="margin-right:5px"></i>Reset username or password</a></div>
 
+  </div>
+</div>
+
+<!-- RESET CREDENTIALS MODAL -->
+<div id="reset-modal" style="position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:1100;display:none;align-items:center;justify-content:center;padding:20px">
+  <div style="background:#1C1A16;border:1px solid #3D3A34;border-radius:20px;padding:36px 32px;width:380px;max-width:100%">
+    <div style="font-family:'Playfair Display',serif;font-size:20px;color:#C9A84C;margin-bottom:6px">Reset Credentials</div>
+    <div style="font-size:12px;color:#6B6557;margin-bottom:24px;letter-spacing:.3px">Changes take effect immediately for this session</div>
+
+    <!-- Step 1: verify current credentials -->
+    <div id="rst-step1">
+      <div style="font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:#9B9385;margin-bottom:14px;font-weight:500">Verify current credentials</div>
+      <input type="text" id="rst-cu" placeholder="Current username" style="width:100%;background:#0F0E0C;border:1px solid #3D3A34;border-radius:8px;color:#EDE9E0;padding:11px 14px;font-size:14px;font-family:'DM Sans',sans-serif;margin-bottom:10px;outline:none;transition:border-color .2s" onfocus="this.style.borderColor='#C9A84C'" onblur="this.style.borderColor='#3D3A34'">
+      <input type="password" id="rst-cp" placeholder="Current password" style="width:100%;background:#0F0E0C;border:1px solid #3D3A34;border-radius:8px;color:#EDE9E0;padding:11px 14px;font-size:14px;font-family:'DM Sans',sans-serif;margin-bottom:10px;outline:none;transition:border-color .2s" onfocus="this.style.borderColor='#C9A84C'" onblur="this.style.borderColor='#3D3A34'">
+      <div id="rst-err1" style="color:#E87070;font-size:12px;margin-bottom:10px;display:none">Invalid current credentials</div>
+      <div style="display:flex;gap:10px;margin-top:4px">
+        <button onclick="closeResetModal()" style="flex:1;padding:11px;border-radius:8px;border:1px solid #3D3A34;background:transparent;color:#9B9385;font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif">Cancel</button>
+        <button onclick="verifyReset()" style="flex:1;padding:11px;border-radius:8px;border:none;background:#C9A84C;color:#0F0E0C;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif">Verify &amp; Continue</button>
+      </div>
+    </div>
+
+    <!-- Step 2: set new credentials -->
+    <div id="rst-step2" style="display:none">
+      <div style="font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:#9B9385;margin-bottom:14px;font-weight:500">Set new credentials</div>
+      <div style="font-size:12px;color:#6B6557;margin-bottom:12px">Leave a field blank to keep it unchanged</div>
+      <input type="text" id="rst-nu" placeholder="New username (optional)" style="width:100%;background:#0F0E0C;border:1px solid #3D3A34;border-radius:8px;color:#EDE9E0;padding:11px 14px;font-size:14px;font-family:'DM Sans',sans-serif;margin-bottom:10px;outline:none;transition:border-color .2s" onfocus="this.style.borderColor='#C9A84C'" onblur="this.style.borderColor='#3D3A34'">
+      <input type="password" id="rst-np" placeholder="New password (optional)" style="width:100%;background:#0F0E0C;border:1px solid #3D3A34;border-radius:8px;color:#EDE9E0;padding:11px 14px;font-size:14px;font-family:'DM Sans',sans-serif;margin-bottom:10px;outline:none;transition:border-color .2s" onfocus="this.style.borderColor='#C9A84C'" onblur="this.style.borderColor='#3D3A34'">
+      <input type="password" id="rst-np2" placeholder="Confirm new password" style="width:100%;background:#0F0E0C;border:1px solid #3D3A34;border-radius:8px;color:#EDE9E0;padding:11px 14px;font-size:14px;font-family:'DM Sans',sans-serif;margin-bottom:10px;outline:none;transition:border-color .2s" onfocus="this.style.borderColor='#C9A84C'" onblur="this.style.borderColor='#3D3A34'">
+      <div id="rst-err2" style="color:#E87070;font-size:12px;margin-bottom:10px;display:none"></div>
+      <div style="display:flex;gap:10px;margin-top:4px">
+        <button onclick="closeResetModal()" style="flex:1;padding:11px;border-radius:8px;border:1px solid #3D3A34;background:transparent;color:#9B9385;font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif">Cancel</button>
+        <button onclick="saveReset()" style="flex:1;padding:11px;border-radius:8px;border:none;background:#C9A84C;color:#0F0E0C;font-size:13px;font-weight:600;cursor:pointer;font-family:'DM Sans',sans-serif">Save Changes</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -634,6 +669,61 @@ function doLogout(){
   document.getElementById('login-screen').style.display='';
   document.getElementById('lu').value='';
   document.getElementById('lp').value='';
+}
+
+let _rstKey=null;
+
+function openResetModal(){
+  _rstKey=null;
+  document.getElementById('rst-cu').value='';
+  document.getElementById('rst-cp').value='';
+  document.getElementById('rst-nu').value='';
+  document.getElementById('rst-np').value='';
+  document.getElementById('rst-np2').value='';
+  document.getElementById('rst-err1').style.display='none';
+  document.getElementById('rst-err2').style.display='none';
+  document.getElementById('rst-step1').style.display='block';
+  document.getElementById('rst-step2').style.display='none';
+  document.getElementById('reset-modal').style.display='flex';
+}
+
+function closeResetModal(){
+  document.getElementById('reset-modal').style.display='none';
+}
+
+function verifyReset(){
+  const u=document.getElementById('rst-cu').value.trim().toLowerCase();
+  const p=document.getElementById('rst-cp').value;
+  if(!USERS[u]||USERS[u].pass!==p){
+    document.getElementById('rst-err1').style.display='block';return;
+  }
+  _rstKey=u;
+  document.getElementById('rst-err1').style.display='none';
+  document.getElementById('rst-step1').style.display='none';
+  document.getElementById('rst-step2').style.display='block';
+}
+
+function saveReset(){
+  const newU=document.getElementById('rst-nu').value.trim().toLowerCase();
+  const newP=document.getElementById('rst-np').value;
+  const newP2=document.getElementById('rst-np2').value;
+  const errEl=document.getElementById('rst-err2');
+  errEl.style.display='none';
+
+  if(!newU&&!newP){errEl.textContent='Enter a new username, new password, or both.';errEl.style.display='block';return;}
+  if(newP&&newP!==newP2){errEl.textContent='Passwords do not match.';errEl.style.display='block';return;}
+  if(newU&&newU!==_rstKey&&USERS[newU]){errEl.textContent='That username is already taken.';errEl.style.display='block';return;}
+
+  const usr=USERS[_rstKey];
+  if(newU&&newU!==_rstKey){
+    USERS[newU]={...usr};
+    delete USERS[_rstKey];
+    _rstKey=newU;
+  }
+  if(newP)USERS[_rstKey].pass=newP;
+
+  closeResetModal();
+  toast('Credentials updated — use your new details to sign in','success');
 }
 
 function applyTheme(){
